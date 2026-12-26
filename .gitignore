@@ -1,0 +1,16 @@
+# 원본 자료와 고객 자료는 올리지 않는다
+*.xlsx
+*.xls
+*.pdf
+*.hwp
+*.hwpx
+*.docx
+*.zip
+*.png
+*.jpg
+*입력*.json
+*검토서*.html
+원본자료/
+.vercel/
+node_modules/
+.env*
