@@ -10,6 +10,9 @@
 *.jpg
 *입력*.json
 *검토서*.html
+*백업*.json
+신고서식*.html
+*회사목록*.csv
 원본자료/
 .vercel/
 node_modules/

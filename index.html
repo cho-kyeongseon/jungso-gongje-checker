@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>중소기업 판단기</title>
-<meta name="claude:search" content="조세특례제한법 시행령 제2조에 따라 법인이 세법상 중소기업인지 판정하는 웹앱. 업종별 수입금액, 매출액, 자산총액, 지분관계를 입력하면 사업·규모·독립성·유예기간 요건별 적합 여부와 소기업·중견기업 여부, 법인세 별지 제51호서식 기재값을 보여준다. 맑은 파란색 상단 판정 띠와 입력 양식, 업종별 매출액 기준표로 구성된다. 중소기업 등 기준검토표 계산기. 왼쪽 메뉴의 두 번째 화면에서는 세부업종별로 특별세액감면, 창업감면, 통합투자, 통합고용, 연구개발비 등 세액공제·감면 적용 여부를 요약표로 판정한다.">
+<meta name="claude:search" content="조세특례제한법 시행령 제2조에 따라 법인이 세법상 중소기업인지 판정하는 웹앱. 업종별 수입금액, 매출액, 자산총액, 지분관계를 입력하면 사업·규모·독립성·유예기간 요건별 적합 여부와 소기업·중견기업 여부, 법인세 별지 제51호서식 기재값을 보여준다. 맑은 파란색 상단 판정 띠와 입력 양식, 업종별 매출액 기준표로 구성된다. 중소기업 등 기준검토표 계산기. 왼쪽 메뉴에는 신고서식(별지 51호, 1호, 2호, 2호의2) 작성과 판단한 회사 목록도 있다. 두 번째 화면에서는 세부업종별로 특별세액감면, 창업감면, 통합투자, 통합고용, 연구개발비 등 세액공제·감면 적용 여부를 요약표로 판정한다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1626);--ink:light-dark(#252b38,#dde2ec);--sub:light-dark(#4a5268,#a9b2cc);--zone:light-dark(#eff5ff,#182338);--line:light-dark(#c6d7f3,#334666);--co:#3a73d9;--lk:light-dark(#2a60c4,#9dc0ff);--ok:light-dark(#0b6b3a,#6fdca0);--no:light-dark(#b8150f,#ff9a92);--wait:light-dark(#8a5200,#ffc56b);--field:light-dark(#fff,#0f1626)}
@@ -33,6 +33,7 @@ header .w{padding-block:22px 26px}
 header button,header select{background:transparent;border-color:#ffffff80;color:#fff;font-size:15px;width:auto}header option{color:#000;background:#fff}
 header :focus-visible{outline-color:#fff}
 #vd{font-size:clamp(32px,6vw,52px);line-height:1.1;font-weight:700;margin-top:22px}
+#hm{margin-top:10px}#hm:empty{display:none}#hm button{margin-left:8px}header #keep{background:#fff;color:#2557b3;border-color:#fff;font-weight:700}
 #vs{max-width:68ch;margin-top:10px;min-height:3.2em}
 #gates{position:sticky;top:0;z-index:5;background:var(--co);color:#fff;border-top:1px solid #ffffff40}
 #gates ol{display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none}
@@ -45,8 +46,8 @@ header :focus-visible{outline-color:#fff}
 <header><div class="w">
 <div class="top"><h1>중소기업·세액공제 판단기</h1><div>
 <select id="preset" aria-label="예시 불러오기"><option value="">예시 불러오기</option></select>
-<button id="new">새로 작성</button><button id="load">파일 열기</button><input type="file" id="file" accept=".json" hidden></div></div>
-<p id="vd" aria-live="polite">판정 준비 중</p><p id="vs"></p>
+<button id="keep">목록에 저장</button><button id="new">새로 작성</button><button id="load">파일 열기</button><input type="file" id="file" accept=".json" hidden></div></div>
+<p id="hm" role="status"></p><p id="vd" aria-live="polite">판정 준비 중</p><p id="vs"></p>
 </div></header>
 <style>
 .shell{display:grid;grid-template-columns:216px minmax(0,1fr)}
@@ -61,7 +62,9 @@ header :focus-visible{outline-color:#fff}
 </style>
 <div class="shell"><nav class="side" aria-label="메뉴"><table><thead><tr><th>메뉴</th></tr></thead><tbody>
 <tr><td><a href="#sme" id="n-sme">중소기업 판단<span id="ns1"></span></a></td></tr>
-<tr><td><a href="#credit" id="n-credit">세액공제·감면 판단<span id="ns2"></span></a></td></tr></tbody></table></nav>
+<tr><td><a href="#credit" id="n-credit">세액공제·감면 판단<span id="ns2"></span></a></td></tr>
+<tr><td><a href="#forms" id="n-forms">신고서식 작성<span id="ns3"></span></a></td></tr>
+<tr><td><a href="#list" id="n-list">판단한 회사 목록<span id="ns4"></span></a></td></tr></tbody></table></nav>
 <div id="app"><div id="v-sme">
 <nav id="gates" aria-label="요건별 판정"><div class="w"><ol></ol></div></nav>
 
@@ -164,7 +167,7 @@ tr.me td{background:var(--co);color:#fff}td.up{font-weight:700;color:var(--lk)}t
 </style>
 <section class="band"><div class="w"><h2>별지 제51호서식 기재값</h2><p class="s">중소기업 등 기준검토표(2026. 3. 20. 개정)의 칸 번호 순서입니다.</p><table class="stack" id="fm" style="margin-top:12px"><thead><tr><th>칸</th><th>항목</th><th>기재값</th></tr></thead><tbody></tbody></table></div></section>
 <section class="band b"><div class="w"><h2>업종별 매출액 기준</h2><p class="s">단위 억원, 이하 기준. 2025. 9. 1.이 속하는 사업연도부터 개정 기준을 적용합니다. 굵은 숫자는 오른 기준입니다.</p><input id="q" type="search" placeholder="업종명 또는 분류기호" aria-label="업종 찾기">
-<table class="stack" id="tb"><thead><tr><th>기호</th><th>주된 업종</th><th>중소기업 종전</th><th>중소기업 개정</th><th>소기업 종전</th><th>소기업 개정</th></tr></thead><tbody></tbody></table></div></section>
+<table class="stack" id="itb"><thead><tr><th>기호</th><th>주된 업종</th><th>중소기업 종전</th><th>중소기업 개정</th><th>소기업 종전</th><th>소기업 개정</th></tr></thead><tbody></tbody></table></div></section>
 <section class="band" id="lim"><div class="w"><h2>근거와 한계</h2><ul class="law" style="margin-top:14px">
 <li><a href="https://www.law.go.kr/법령/조세특례제한법시행령/제2조">조세특례제한법 시행령 제2조</a>: 중소기업 요건, 유예기간, 배제 사유</li>
 <li><a href="https://www.law.go.kr/법령/조세특례제한법시행규칙/제2조">같은 법 시행규칙 제2조</a>: 매출액·자산총액은 종료일 현재 기업회계기준 재무제표, 창업·분할·합병은 연환산</li>
@@ -192,6 +195,13 @@ tr.me td{background:var(--co);color:#fff}td.up{font-weight:700;color:var(--lk)}t
 <div id="v-credit" class="w" hidden>
 <h2>세액감면·세액공제 요약표</h2><p class="s" id="ctn"></p>
 <table class="stack" id="ct"><thead><tr><th>회사의 상황</th><th>확인할 제도</th><th>구분</th><th>업종</th><th>판정</th><th>계산</th></tr></thead><tbody></tbody></table>
+<section style="margin-top:34px"><h2>조합별 세액 비교</h2><p class="s">과세표준을 넣으면 최저한세, 이월액, 농어촌특별세까지 계산해 비교합니다. 원 단위 추정치입니다.</p>
+<div class="g">
+<label class="t">법인세 과세표준<input id="tb" data-k="tb" data-m inputmode="numeric"><small>세무조정과 이월결손금 공제 후 금액</small></label>
+<label class="t">산출세액<input id="tt" data-k="tt" data-m inputmode="numeric"><small id="ttH">비우면 세율로 자동 계산</small></label>
+<label class="t">이월된 세액공제<input id="cf" data-k="cf" data-m inputmode="numeric"><small>전기 세액공제조정명세서(3)의 이월액</small></label>
+<label class="t">서식에 쓸 조합<select id="pick" data-k="pick"><option value="">부담이 가장 적은 조합(자동)</option><option value="r">특별세액감면 선택</option><option value="c">창업감면 선택</option><option value="i">통합투자세액공제 선택</option></select></label></div>
+<div id="sim"></div></section>
 <div class="two"><div>
 <h2>세부업종</h2><p class="s">감면은 세부업종에 따라 갈립니다. 업종은 ‘중소기업 판단’에서 넣은 사업을 그대로 씁니다.</p><div id="cbiz"></div>
 <div class="row"><h3>지역</h3><div class="g">
@@ -202,19 +212,21 @@ tr.me td{background:var(--co);color:#fff}td.up{font-weight:700;color:var(--lk)}t
 <label class="t">최초 소득발생 사업연도 종료일<input type="date" id="cinc" data-k="cinc"><small>창업일은 기본 정보에서 넣습니다</small></label></div>
 <label class="c"><input type="checkbox" id="cy" data-k="cy"><span>청년창업이다(대표자가 창업 당시 15~34세이고 최대주주, 병역기간 최대 6년 차감)</span></label>
 <label class="c"><input type="checkbox" id="cv" data-k="cv"><span>창업 후 3년 이내에 벤처기업 확인을 받았다</span></label>
+<label class="c"><input type="checkbox" id="ce" data-k="ce"><span>에너지신기술중소기업이다(창업 후 3개 사업연도 이내 해당)</span></label>
+<label class="c"><input type="checkbox" id="cg" data-k="cg"><span>2024년까지 창업했고 신성장 서비스업이 주된 사업이다</span></label>
 <label class="c"><input type="checkbox" id="cx" data-k="cx"><span>사업 승계·양수, 개인사업의 법인전환, 폐업 후 재개, 사업 확장이나 업종 추가에 해당한다</span></label></div>
 <div class="row"><h3>새 기계·설비를 산 경우</h3><div class="g">
-<label class="t">당기 투자액<input id="inv" data-k="inv" data-m inputmode="numeric"></label>
-<label class="t">직전 3년 연평균 투자액<input id="iav" data-k="iav" data-m inputmode="numeric"><small>추가공제 계산용</small></label>
-<label class="t">시설 구분<select id="ity" data-k="ity"><option value="0">일반 사업용 자산</option><option value="1">신성장·원천기술 시설</option><option value="2">국가전략기술 시설</option><option value="3">반도체 국가전략기술 시설</option></select></label></div>
-<label class="c"><input type="checkbox" id="ix" data-k="ix"><span>토지·건축물, 중고품, 리스, 임대용 자산이다</span></label>
-<label class="c"><input type="checkbox" id="iz" data-k="iz"><span>과밀억제권역의 배제 대상 투자다(공장 연면적이 늘어난 투자, 공장이 아닌 사업장의 설비 추가 등. 산업단지·공업지역은 제외)</span></label></div>
-<div class="row"><h3>직원이 늘어난 경우</h3><div class="g">
-<label class="t">상시근로자 증가 인원(명)<input id="et" data-k="et" inputmode="decimal"><small>직전 사업연도 대비</small></label>
-<label class="t">그중 청년 등 증가 인원(명)<input id="ey" data-k="ey" inputmode="decimal"><small>청년 정규직, 장애인, 60세 이상, 경력단절 근로자</small></label></div></div>
+<label class="t">직전 3년 연평균 투자액<input id="iav" data-k="iav" data-m inputmode="numeric"><small>추가공제 계산용</small></label></div>
+<div id="as"></div><button class="add" id="addAs">투자자산 추가</button></div>
+<div class="row"><h3>상시근로자 수(매월 말)</h3><p class="s">별지 제2호서식의 한도 계산, 통합고용세액공제, 창업감면 추가감면에 함께 씁니다. 아무도 없던 달은 0을 적습니다. 단시간근로자는 0.5명 또는 0.75명으로 넣습니다.</p>
+<div class="scroll" id="mm" style="margin-top:10px"></div><p class="s" id="mmH" style="margin-top:8px"></p>
+<div class="g" style="margin-top:12px"><label class="t">증가 인원만 아는 경우(명)<input id="et" data-k="et" inputmode="decimal"><small>월별 표를 채우면 쓰지 않습니다. 줄었으면 음수</small></label>
+<label class="t">그중 청년 등(명)<input id="ey" data-k="ey" inputmode="decimal"><small>청년 정규직, 장애인, 60세 이상, 경력단절 근로자</small></label>
+<label class="t">종전 규정 2·3차연도 공제액<input id="ec" data-k="ec" data-m inputmode="numeric"><small>2025년 이전 증가분을 이어서 받는 통합고용 공제</small></label></div></div>
 <div class="row"><h3>연구소·전담부서를 운영하는 경우</h3><div class="g">
 <label class="t">당기 연구·인력개발비<input id="rd" data-k="rd" data-m inputmode="numeric"></label>
-<label class="t">직전 사업연도 비용<input id="rdp" data-k="rdp" data-m inputmode="numeric"></label></div>
+<label class="t">직전 사업연도 비용<input id="rdp" data-k="rdp" data-m inputmode="numeric"></label>
+<label class="t">직전 4년 연평균 비용<input id="rda" data-k="rda" data-m inputmode="numeric"><small>증가분 방식을 고를 수 있는지 판정</small></label></div>
 <label class="c"><input type="checkbox" id="lab" data-k="lab"><span>기업부설연구소 또는 연구개발전담부서로 인정받았다</span></label></div>
 <div class="row"><h3>성실신고확인서를 내는 경우</h3><div class="g"><label class="t">성실신고 확인비용<input id="sf" data-k="sf" data-m inputmode="numeric"></label></div>
 <label class="c"><input type="checkbox" id="sc" data-k="sc"><span>성실신고확인대상 개인사업자가 법인으로 전환한 지 3년 이내다</span></label>
@@ -226,8 +238,28 @@ tr.me td{background:var(--co);color:#fff}td.up{font-weight:700;color:var(--lk)}t
 <h2 style="margin-top:28px">기준과 한계</h2><ul class="s" style="padding-left:20px">
 <li>현행 <a href="https://www.law.go.kr/법령/조세특례제한법">조세특례제한법</a>과 2026. 12. 22. 공포된 2027년 시행 개정법을 사업연도에 따라 나눠 적용합니다.</li>
 <li>세부업종 분류는 법령의 업종명을 한국표준산업분류에 맞춰 정리한 것입니다. 경계에 있는 업종은 실제 사업 내용으로 판단합니다.</li>
-<li>금액은 공제 전 추정치입니다. 최저한세, 이월공제, 사후관리 추징은 계산하지 않습니다.</li></ul>
+<li>위 요약표의 금액은 최저한세 적용 전입니다. 조합별 세액 비교에서 최저한세(제132조), 이월공제(제144조), 농어촌특별세 20%를 반영합니다. 사후관리 추징과 중소기업 졸업 직후 최저한세율은 계산하지 않습니다.</li></ul>
 </div></div></div>
+<style>
+#v-forms,#v-list{padding-block:26px 40px}#v-forms h2,#v-list h2{margin-bottom:6px}
+#ftabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 14px}#ftabs button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.sheet{background:#fff;color:#111;border:1px solid var(--line);padding:clamp(12px,3vw,32px);overflow-x:auto}
+.pf{min-width:640px;font-size:14px;line-height:1.5}.pf h3{text-align:center;font-size:22px;margin:8px 0 14px}.pf h4{margin:16px 0 6px;font-size:15px}.pf table{font-size:13px;margin-bottom:8px}.pf td,.pf th{border:1px solid #777;padding:5px 7px;color:#111;font-size:13px}.pf th{background:#f2f4f8;font-weight:700}.pf td table{margin:0}.pf .nw{white-space:nowrap}.pf .who{table-layout:fixed}.pf .n{text-align:right;white-space:nowrap}.pf .r{text-align:right}.pf .no{font-size:13px;color:#444}.pf .mm td,.pf .mm th{padding:4px;text-align:center;font-size:13px}
+#mm input{width:58px;min-height:44px;padding:4px;text-align:center}#mm td,#mm th{padding:4px}#mm th{white-space:nowrap}#mm table{width:auto}#mm button{font-size:14px;padding:0 10px;white-space:nowrap}
+#sim table{margin-top:14px}#sim .on td{background:var(--zone);font-weight:700}#sim td.num{white-space:nowrap}
+.lf{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:16px 0}@media(max-width:600px){.lf{grid-template-columns:1fr}}
+#lt td .btns button{min-height:44px;padding:0 12px;font-size:14px}#lt b{display:block}#lt .num{white-space:nowrap}
+@media print{header,.side,#v-forms>.np,.np{display:none!important}.shell{display:block}.sheet{border:0;padding:0;overflow:visible}#v-forms{padding:0}.pb{break-before:page}}
+</style>
+<div id="v-forms" class="w" hidden>
+<div class="np"><h2>신고서식 작성</h2><p class="s">앞의 두 메뉴에서 넣은 값으로 채웁니다. 홈택스나 세무 프로그램에 옮겨 적기 위한 작성본이며, 원본 서식의 칸 번호와 코드를 그대로 씁니다. 해당하는 줄만 표시합니다.</p>
+<div class="g"><label class="t">대표자 성명<input id="ceo" data-k="ceo"></label><label class="t">대표자 생년월일<input id="bir" data-k="bir" placeholder="예: 1980. 1. 1."></label><label class="t">주소 또는 본점 소재지<input id="addr" data-k="addr"></label><label class="t">전화번호<input id="tel" data-k="tel" inputmode="tel"></label><label class="t">관할 세무서<input id="to" data-k="to" placeholder="예: 강남"></label></div>
+<div id="ftabs" role="group" aria-label="서식 선택"></div><p class="s" id="fnote"></p><div class="btns" style="margin:10px 0 14px"><button class="p" id="fs1">이 서식 저장</button><button id="fsa">네 서식 한 번에 저장</button><button id="fpr" hidden>인쇄</button></div></div>
+<div class="sheet"><div class="pf" id="pf"></div></div></div>
+<div id="v-list" class="w" hidden><h2>판단한 회사 목록</h2><p class="s" id="lsrc"></p>
+<div class="lf"><input type="search" id="lq" placeholder="회사명 또는 사업자등록번호" aria-label="회사 찾기"><select id="lv" aria-label="판정으로 거르기"><option value="">모든 판정</option><option>소기업</option><option>중소기업</option><option>유예기간</option><option>중소기업 아님</option><option>입력 미완성</option></select><select id="lo" aria-label="정렬"><option value="at">최근 저장순</option><option value="nm">회사명순</option><option value="use">감면·공제 큰 순</option></select></div>
+<table class="stack" id="lt"><thead><tr><th>회사</th><th>사업연도</th><th>판정</th><th>적용 가능한 제도</th><th>당기 감면·공제</th><th>저장일</th><th></th></tr></thead><tbody></tbody></table>
+<div class="btns" style="margin-top:18px"><button id="lcsv">목록 엑셀용(.csv) 저장</button><button id="lbk">전체 백업 저장</button><button id="lrs">백업 불러오기</button></div></div>
 </div></div>
 
 
@@ -503,7 +535,118 @@ const subOf=i=>SUB.filter(x=>x.g===(/^C/.test(i)?'C':i==='E36'?'E':i));
 const REG=[['','선택'],['p','수도권 과밀억제권역'],['m','수도권(과밀억제권역·인구감소지역 제외)'],['d','수도권 인구감소지역'],['n','수도권 밖']];
 const SIT={r:'해당 업종에서 소득 발생',c:'새로 창업',i:'새 기계·설비 구입',e:'직원 수 증가',l:'연구소·전담부서 운영',s:'성실신고확인서 제출'};
 
+// 월별 상시근로자: 매월 말 인원 합계 / 입력한 달 수, 1/100 미만 절사
+const hc=s=>{const a=k=>{const v=(s.mm?.[k]||[]).map(P).filter(x=>x!=null);return v.length?{sum:v.reduce((x,y)=>x+y,0),n:v.length,avg:Math.floor(v.reduce((x,y)=>x+y,0)/v.length*100+1e-6)/100}:null};
+  const ct=a('ct'),pt=a('pt'),cy=a('cy'),py=a('py');if(!ct||!pt)return null;const r2=v=>Math.round(v*100)/100;
+  return{ct,pt,cy,py,et:r2(ct.avg-pt.avg),ey:r2((cy?.avg||0)-(py?.avg||0))}};
+// 투자자산: 예전 저장분(inv)은 한 줄짜리 명세로 본다
+const AWHY=[['','적격'],['land','토지·건축물 등 제외 자산'],['used','중고품'],['lease','리스(금융리스 제외)'],['rent','임대용'],['zone','과밀억제권역 배제 투자']];
+const ATY=['일반','신성장·원천기술','국가전략기술','반도체 국가전략기술'];
+const assetsOf=s=>s.as?.length?s.as:P(s.inv)!=null?[{n:'투자자산',t:s.ity||'0',a:s.inv,w:s.ix?'land':s.iz&&s.site==='p'?'zone':''}]:[];
+const fyMonths=(a,b)=>Math.min(12,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()+(b.getDate()+1>a.getDate()?1:0));
+function corpTax(tb,fs,small,m){const n=fs>=D('2026-01-01')?1:0,y=tb/m*12,r=(a)=>(a+n)/100;let t;
+  if(small&&fs>=D('2025-01-01'))t=Math.min(y,2e10)*r(19);else t=Math.min(y,2e8)*r(9)+Math.max(0,Math.min(y,2e10)-2e8)*r(19);
+  t+=Math.max(0,Math.min(y,3e11)-2e10)*r(21)+Math.max(0,y-3e11)*r(24);return Math.floor(t*m/12+1e-6)}
+const minTax=(tb,sme)=>Math.floor((sme?tb*.07:Math.min(tb,1e10)*.1+Math.max(0,Math.min(tb,1e11)-1e10)*.12+Math.max(0,tb-1e11)*.17)+1e-6);
+
+function taxCalc(s,r,c){
+  const u=+s.unit||1,M=k=>{const v=P(s[k]);return v==null?null:v*u},fl=v=>Math.floor(v+1e-6),g=i=>c.out.find(x=>x.id===i);
+  const h=hc(s),t={h,notes:[],tb:M('tb')};if(!r.done||t.tb==null||t.tb<0)return t;
+  const m=t.m=fyMonths(r.fs,r.fe),q=r.sp||{},small=q.own>50&&q.emp!=null&&q.emp<5&&q.c2;
+  const T=t.T=M('tt')??corpTax(t.tb,r.fs,small,m);t.auto=M('tt')==null;t.small=small;const mn=t.min=minTax(t.tb,r.sme);t.minRate=r.sme?'7%':'10~17%';
+  const f=D(s.found),y25=f&&f>=D('2025-01-01');
+  // 사업별 소득 비율
+  const bz=(s.biz||[]).filter(b=>b.i),tot=bz.reduce((a,b)=>a+(P(b.a)||0),0),noInc=bz.some(b=>P(b.inc)==null);
+  const inc=bz.map(b=>P(b.inc)!=null?Math.max(0,P(b.inc)*u):t.tb*(tot?(P(b.a)||0)/tot:0));
+  if(noInc&&bz.length)t.notes.push(bz.length>1?'사업별 소득을 비워 둔 사업은 과세표준을 수입금액 비율로 나눴습니다. 실제 구분경리한 소득으로 바꾸세요.':'감면소득을 비워 두어 과세표준 전부를 감면사업 소득으로 보았습니다. 이자수익 등은 빼고 입력하세요.');
+  const ratio=i=>t.tb>0?Math.min(1,inc[i]/t.tb):0;
+  // 특별세액감면
+  const R=g('r'),C=g('c'),I=g('i'),H=g('e'),L=g('l'),F=g('s');
+  if(R.st==='Y'){let w=0,a=0;R.per.forEach((v,i)=>{if(v>0){const x=Math.min(ratio(i),1-w);w+=x;a+=T*x*v/100}});t.r={amt:fl(a),lim:R.lim,ratio:w}}
+  // 창업감면
+  if(C.rate&&C.st!=='N'){let w=0;c.B.forEach((b,i)=>{if(b.st==='Y')w+=ratio(i)});w=Math.min(1,w);const base=fl(T*w),ten=c.B.some(b=>b.st==='Y'&&(/^[BCF]$/.test(b.d.g)||/물류|여객|파렛트/.test(b.d.n)))?10:5;
+    const x=t.c={base,rate:C.rate,amt:fl(base*C.rate/100),need:ten,add:0,ar:0,ex:C.rate===100,code:C.code,y25};
+    if(h){x.cur=h.ct.avg;x.pri=Math.max(h.pt.avg,ten);x.meet=x.cur>=ten;x.inc=Math.max(0,x.cur-x.pri);x.up=Math.floor(x.inc/x.pri*100+1e-6);x.cap=C.rate===75?25:50;if(x.meet&&C.rate<100&&x.inc>0){x.ar=Math.min(x.up,x.cap);x.add=fl(base*x.ar/100)}}
+    x.tot=y25?Math.min(5e8,x.amt+x.add):x.amt+x.add}
+  const iv=I.st==='Y'?fl(I.amt):0,em=H.st==='Y'||H.st==='C'&&H.amt?fl(H.amt||0):0,rd=L.st==='Y'?fl(L.amt):0,sf=F.st==='Y'?fl(F.amt):0,cf=M('cf')||0;
+  if(I.amt2||L.amt2)t.notes.push('2027년 이후 개시 사업연도는 지역 권역이 정해지지 않아 가장 낮은 공제율로 계산했습니다.');
+  const run=(id,nm,red,useI)=>{const o={id,nm,L:[]};let room=Math.max(0,T-mn),rem=T;
+    const put=(k,a,cut,use)=>{o.L.push({k,a,cut,use});rem-=use;return use};
+    if(red==='r'){const a8=Math.min(t.r.amt,room),a9=Math.min(a8,t.r.lim);o.r={a7:t.r.amt,a8,a9};room-=put('특별세액감면',t.r.amt,t.r.amt-a9,a9)}
+    let cAdd=0,cEx=0;
+    if(red==='c'){let a=t.c.amt,b=t.c.add;if(a+b>t.c.tot){b=Math.max(0,t.c.tot-a);a=Math.min(a,t.c.tot)}
+      if(t.c.ex)cEx=a;else{const x=Math.min(a,room);room-=put('창업감면(기본)',a,a-x,x);o.c1={a,use:x}}cAdd=b}
+    const cr=(k,a,key)=>{if(!a)return;const x=Math.min(a,room,rem);room-=x;put(k,a,a-x,x);o[key]={a,use:x}};
+    cr('이월된 세액공제',cf,'cf');if(useI)cr('통합투자세액공제',iv,'i');
+    const noE=red==='c'&&y25;if(!noE)cr('통합고용세액공제',em,'e');
+    if(!r.sme)cr('연구·인력개발비 세액공제',rd,'l');
+    const exm=(k,a,key)=>{if(!a)return;const x=Math.min(a,rem);put(k,a,a-x,x);o[key]={a,use:x}};
+    exm('창업감면(100%)',cEx,'c1');exm('창업감면(고용증가 추가)',cAdd,'c2');if(r.sme)exm('연구·인력개발비 세액공제',rd,'l');exm('성실신고 확인비용 세액공제',sf,'s');
+    o.tax=rem;o.use=T-rem;o.nt=fl(((o.i?.use||0)+(o.e?.use||0))*.2);o.sum=rem+o.nt;o.carry=['cf','i','e','l','s'].reduce((a,k)=>a+(o[k]?o[k].a-o[k].use:0),0);o.drop=noE?em:0;return o};
+  const S=[];if(t.r)S.push(run('r','특별세액감면 선택','r',false));if(t.c)S.push(run('c','창업감면 선택','c',false));if(iv)S.push(run('i','통합투자세액공제 선택',null,true));
+  if(!S.length)S.push(run('n','감면·투자공제 없이',null,false));
+  t.S=S;t.best=[...S].sort((a,b)=>a.sum-b.sum||b.carry-a.carry)[0];t.sel=S.find(x=>x.id===s.pick)||t.best;
+  if(cf)t.notes.push('이월된 세액공제는 최저한세 대상으로 보아 먼저 공제했고, 그 농어촌특별세는 넣지 않았습니다.');
+  if(!r.sme)t.notes.push('유예기간이 끝난 직후 5년은 최저한세율 8%, 9%가 적용될 수 있습니다(조특법 제132조). 해당하면 직접 확인하세요.');
+  return t}
+
+// 다음 사업연도로 넘기기
+function nextYear(s,r){const n=JSON.parse(JSON.stringify(s)),iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,u=+s.unit||1;delete n.id;delete n.ex;
+  const e=r.fe,st=new Date(e.getFullYear(),e.getMonth(),e.getDate()+1,12);n.fs=iso(st);n.fe=iso(addY(e,1));
+  if(r.done){n.prev=r.reqOK?'sme':r.gr.st==='Y'?'grace':'no';if(r.gr.st==='Y'){n.on=iso(r.gr.on);n.wy=r.gr.why;if(P(n.nn)!=null)n.nn=String(P(n.nn)+1)}else{n.on='';n.nn=''}
+    if(r.reqOK&&(s.prev==='grace'))n.used=true}
+  n.y3=s.y2||'';n.y2=s.y1||'';n.y1=r.sales!=null?(Math.round(r.sales/u*1e8)/1e8).toLocaleString('ko-KR',{maximumFractionDigits:8}):'';
+  n.mm={ct:Array(12).fill(''),pt:s.mm?.ct||Array(12).fill(''),cy:Array(12).fill(''),py:s.mm?.cy||Array(12).fill('')};
+  n.rdp=s.rd||'';for(const k of['rd','rda','inv','iav','et','ey','tb','tt','cf','ec','sales','asset','rent','intr','spx','sf','conv','cd','cm','pick'])n[k]='';
+  n.as=[];n.biz=n.biz.map(b=>({...b,a:'',inc:''}));n.rel=n.rel.map(x=>({...x,s:''}));return n}
+
+// 신고서식
+const w0=v=>v==null?'':Math.floor(v+1e-6).toLocaleString('ko-KR'),X=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),ck=b=>b?'☑':'☐',dk=d=>d?`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`:'년 월 일';
+const YN=(b,q)=>q?`<span class="nw">${ck(b)} 적합(Y)</span><br><span class="nw">${ck(!b)} 부적합(N)</span>`:'<span class="nw">☐ 적합(Y)</span><br><span class="nw">☐ 부적합(N)</span>';
+const who=(s,r)=>`<table class="who"><tr><th>① 상호 또는 법인명</th><td>${X(s.corp)}</td><th>② 사업자등록번호</th><td>${X(s.bno)}</td></tr><tr><th>③ 대표자 성명</th><td>${X(s.ceo)}</td><th>④ 생년월일</th><td>${X(s.bir)}</td></tr><tr><th>⑤ 주소 또는 본점 소재지</th><td colspan="3">${X(s.addr)}${s.tel?` (전화번호: ${X(s.tel)})`:''}</td></tr><tr><th>과세연도</th><td colspan="3">${dk(r.fs)}부터 ${dk(r.fe)}까지</td></tr></table>`;
+const sign=(s,t)=>`<p class="r">${t} 신청합니다.</p><p class="r">년 &nbsp; 월 &nbsp; 일 &nbsp;&nbsp; 신청인 ${X(s.corp)} (서명 또는 인)</p><p>${X(s.to||'')}세무서장 귀하</p>`;
+function form51(s,r){const g=r.groups,q=r.done,e=v=>v==null?'':(v/EOK).toLocaleString('ko-KR',{maximumFractionDigits:2}),nm=x=>x?(x.k==='rent'?'부동산 임대':IND.find(i=>i.c===x.i).n.replace(/\(.*\)$/,'').replace(/업$/,'')):'',o=g.slice(2).reduce((a,b)=>a+b.a,0),all=g.reduce((a,b)=>a+b.a,0),mid=q&&!r.sme,Yy=i=>e(r.ys[i]);
+ return`<p class="no">■ 법인세법 시행규칙 [별지 제51호서식] &lt;개정 2026. 3. 20.&gt;</p><h3>중소기업 등 기준검토표</h3>
+<table><tr><th>사업연도</th><td>${dk(r.fs)} ~ ${dk(r.fe)}</td><th>법인명</th><td>${X(s.corp)}</td><th>사업자등록번호</th><td>${X(s.bno)}</td></tr></table>
+<table><thead><tr><th style="white-space:nowrap">구분</th><th>① 요건</th><th>② 검토 내용</th><th>③ 적합 여부</th><th>④ 적정 여부</th></tr></thead><tbody>
+<tr><th rowspan="4" style="white-space:nowrap">중기업</th><td><b>사업요건</b><br>부동산임대업·소비성서비스업이 주된 사업이 아니고, 법인세법 시행령 제42조 제2항 요건을 모두 갖춘 법인이 아닐 것</td><td><table><tr><th>업태별</th><th>기준경비율 코드</th><th>사업 수입금액</th></tr><tr><td>(01) (${X(nm(g[0]))})업</td><td>(04) ${X(g[0]?.code)}</td><td class="n">(07) ${w0(g[0]?.a)}</td></tr><tr><td>(02) (${X(nm(g[1]))})업</td><td>(05) ${X(g[1]?.code)}</td><td class="n">(08) ${w0(g[1]?.a)}</td></tr><tr><td>(03) 그 밖의 사업</td><td>(06)</td><td class="n">(09) ${o?w0(o):''}</td></tr><tr><td>계</td><td></td><td class="n">${g.length?w0(all):''}</td></tr></table></td><td>(17)<br>${YN(r.bizOK,q)}</td><td rowspan="4">(26)<br>${YN(r.sme,q)}</td></tr>
+<tr><td><b>규모요건</b><br>매출액이 별표 1 기준 이내이고 자산총액이 5천억원 미만일 것</td><td>가. 매출액<br>- 당 회사 (10) ( ${e(r.sales)} 억원)<br>- 별표 1 규모기준 (11) ( ${e(r.lim)} 억원) 이하<br>나. 자산총액 (12) ( ${e(r.asset)} 억원)</td><td>(18)<br>${YN(r.sizeOK,q)}</td></tr>
+<tr><td><b>독립성요건</b><br>조세특례제한법 시행령 제2조 제1항 제3호에 해당하는 기업일 것</td><td>${ck(q&&!s.grp)} 공시대상기업집단 소속 회사가 아님<br>${ck(q&&!(r.hard&&!s.grp))} 자산 5천억원 이상 법인이 30% 이상 소유한 최다출자자가 아님<br>${ck(q&&!r.relBad)} 관계기업 합산 매출액이 기준 이내${r.rels.length?` (합산 ${e(r.tot)}억원)`:' (해당 관계기업 입력 없음)'}</td><td>(19)<br>${YN(r.indOK,q)}</td></tr>
+<tr><td><b>유예기간</b><br>제2조 제2항 및 제5항에 따른 유예기간에 있는 기업일 것</td><td>${r.gr.st==='-'?'요건을 갖춰 해당 없음':X(r.gr.txt)}<br>사유발생 연도 (13) ( ${r.gr.on?r.gr.on.getFullYear():''} 년)</td><td>(20)<br>${r.gr.st==='-'?'해당 없음':YN(r.gr.st==='Y',q)}</td></tr>
+<tr><th rowspan="2">소기업</th><td>사업요건 및 독립성요건을 충족할 것</td><td>중소기업 업종을 주된 사업으로 하고 독립성요건을 충족하는지 여부</td><td>(21)<br>${YN(r.smBase,q)}</td><td rowspan="2">(27)<br>${YN(r.small,q)}</td></tr>
+<tr><td>자산총액 5천억원 미만이고 매출액이 별표 3 기준 이내일 것</td><td>매출액<br>- 당 회사 (14) ( ${e(r.sales)} 억원)<br>- 별표 3 규모기준 (15) ( ${e(r.slim)} 억원) 이하</td><td>(22)<br>${YN(r.smSize,q)}</td></tr>
+<tr><th rowspan="3">중견기업</th><td>중소기업 업종을 주된 사업으로 할 것</td><td>${mid?'중소기업이 아니어서 검토':'중소기업이므로 해당 없음'}</td><td>(23)<br>${mid?YN(r.mB,1):'-'}</td><td rowspan="3">(28)<br>${mid?(r.mid==='?'?'3년 매출액 필요':YN(r.mid==='Y'||r.mid==='R',1)):'-'}</td></tr>
+<tr><td>상호출자제한기업집단 관련 독립성요건에 적합할 것</td><td>${mid?`${ck(!s.mg)} 상호출자제한기업집단 소속이 아님<br>${ck(!s.mo)} 지정기준 자산 이상 법인의 30% 이상 최다출자가 아님`:'-'}</td><td>(24)<br>${mid?YN(r.mI,1):'-'}</td></tr>
+<tr><td>직전 3년 평균 매출액: 연구·인력개발비 5천억원 미만, 기타 3천억원 미만</td><td>${mid?`<table><tr><th>직전 3년</th><th>직전 2년</th><th>직전 1년</th><th>평균</th></tr><tr><td>${Yy(0)}억원</td><td>${Yy(1)}억원</td><td>${Yy(2)}억원</td><td>${e(r.avg)}억원</td></tr></table>`:'-'}</td><td>(25)<br>${mid&&r.avg!=null?YN(r.avg<5e11,1):'-'}</td></tr></tbody></table>${mid&&r.mid==='R'?'<p>(25)·(28)은 연구·인력개발비 세액공제(5천억원 미만) 기준으로만 적합합니다.</p>':''}`}
+function form2(s,r,c,t){const o=t.sel,L=[],pc=v=>v+'%';
+ if(o?.r){const rs=[...new Set(c.out[0].per.filter(v=>v>0))].map(pc).join(', ');L.push(['중소기업에 대한 특별세액감면','영 제6조제8항','112',rs,o.r.a7,o.r.a8,o.r.a9])}
+ if(o?.c1){const k={'174':['창업벤처중소기업에 대한 감면','174'],'13E':['에너지신기술중소기업에 대한 감면','13E']}[t.c.code]||(t.c.ex?['창업중소기업에 대한 감면(최저한세 적용제외)','11O']:['창업중소기업에 대한 감면(최저한세 적용대상)','111']);L.push([k[0],'영 제5조제26항',k[1],pc(t.c.rate),o.c1.a,o.c1.use,o.c1.use])}
+ if(o?.c2)L.push(['창업중소기업에 대한 감면(최저한세 적용제외): 고용증가 추가감면','영 제5조제26항','11O',pc(t.c.ar),o.c2.a,o.c2.use,o.c2.use]);
+ const h=t.h,mr=k=>Array.from({length:12},(_,i)=>`<td>${X(s.mm?.[k]?.[i])}</td>`).join(''),m0=r.fs?r.fs.getMonth():0,dn=h?Math.max(0,-h.et):null;
+ return`<p class="no">■ 조세특례제한법 시행규칙 [별지 제2호서식] &lt;개정 2026. 5. 22.&gt;</p><h3>세액감면(면제)신청서</h3>${who(s,r)}
+<h4>❸ 신청 내용</h4><table><thead><tr><th>구분</th><th>근거법령</th><th>코드</th><th>⑥ 감면율</th><th>⑦ 대상세액</th><th>⑧ 감면세액</th><th>⑨ 한도충족 감면세액</th></tr></thead><tbody>${L.map(x=>`<tr>${x.map((v,i)=>`<td${i>3?' class="n"':''}>${i>3?w0(v):X(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="7">${t.T==null?'과세표준을 넣으면 채워집니다.':'선택한 조합에는 세액감면이 없습니다. 이 서식은 내지 않습니다.'}</td></tr>`}<tr><th colspan="2">세액감면 합계</th><td>1A4</td><td></td><td class="n">${L.length?w0(L.reduce((a,x)=>a+x[4],0)):''}</td><td class="n">${L.length?w0(L.reduce((a,x)=>a+x[5],0)):''}</td><td class="n">${L.length?w0(L.reduce((a,x)=>a+x[6],0)):''}</td></tr></tbody></table>
+<h4>❺ 중소기업특별세액감면 감면한도 계산</h4><div class="sx"><table class="mm"><thead><tr><th rowspan="2">구분</th><th colspan="12">매월 말 현재 상시근로자 수</th><th rowspan="2">합계</th><th rowspan="2">개월수</th><th rowspan="2">상시근로자수</th></tr><tr>${Array.from({length:12},(_,i)=>`<th>${(m0+i)%12+1}월</th>`).join('')}</tr></thead><tbody><tr><th>해당 과세연도</th>${mr('ct')}<td>${h?h.ct.sum:''}</td><td>${h?h.ct.n:''}</td><td>${h?h.ct.avg:''}</td></tr><tr><th>직전 과세연도</th>${mr('pt')}<td>${h?h.pt.sum:''}</td><td>${h?h.pt.n:''}</td><td>${h?h.pt.avg:''}</td></tr></tbody></table></div>
+<table><tr><th>감면한도(감소 적용 전)</th><th>감소인원 1명당 차감액</th><th>상시근로자 수 감소인원</th><th>감면한도</th></tr><tr><td class="n">100,000,000</td><td class="n">5,000,000</td><td class="n">${dn??''}</td><td class="n">${dn==null?'':w0(Math.max(0,1e8-5e6*dn))}</td></tr></table>${sign(s,'「조세특례제한법」 및 같은 법 시행령에 따라 위와 같이 세액감면(면제)을')}`}
+function form22(s,r,c,t){const x=t.sel?.id==='c'?t.c:null,z=s.cs,tiny=r.sales!=null&&r.sales<=104e6,ty=x?.code,inc=D(s.cinc),is=inc?new Date(addY(inc,-1).getFullYear(),addY(inc,-1).getMonth(),addY(inc,-1).getDate()+1,12):null;
+ return`<p class="no">■ 조세특례제한법 시행규칙 [별지 제2호의2서식] &lt;개정 2026. 3. 20.&gt;</p><h3>창업 중소기업 등에 대한 감면세액계산서</h3>${who(s,r)}${x?'':`<p><b>${t.T==null?'과세표준을 넣으면 계산됩니다.':'선택한 조합에 창업감면이 없습니다. 이 서식은 내지 않습니다.'}</b></p>`}
+<table><tr><th>⑦ 창업일</th><td>${s.found?dk(D(s.found)):''}</td></tr><tr><th>창업 중소기업 등의 구분</th><td>${ck(x&&!s.cy&&!ty&&!s.cg)} ⑧ 창업중소기업 &nbsp; ${ck(x&&s.cy&&!ty)} ⑨ 청년창업중소기업 &nbsp; ☐ ⑩ 창업보육센터사업자<br>${ck(ty==='174')} ⑪ 창업벤처중소기업 &nbsp; ${ck(ty==='13E')} ⑫ 에너지신기술중소기업 &nbsp; ${ck(x&&s.cg&&!ty&&!s.cy)} ⑬ 신성장서비스 중소기업 &nbsp; ☐ ⑭ 재창업자금 지원 중소기업</td></tr><tr><th>창업 지역</th><td>${ck(z==='n')} ⑮ 수도권 외의 지역 &nbsp; ${ck(z==='d')} ⑯ 수도권(인구감소지역)<br>${ck(z==='m')} ⑰ 수도권(과밀억제권역·인구감소지역 제외) &nbsp; ${ck(z==='p')} ⑱ 수도권(과밀억제권역)</td></tr><tr><th>수입금액</th><td>${ck(r.sales!=null&&tiny)} ⑲ 1억4백만원 이하 &nbsp; ${ck(r.sales!=null&&!tiny)} ⑳ 1억4백만원 초과</td></tr><tr><th>최초 소득발생 과세연도</th><td>${inc?`${dk(is)}부터 ${dk(inc)}까지`:''}</td></tr></table>
+<h4>기본감면</h4><table><tr><th>㉑ 감면대상 산출세액</th><th>㉒ 감면비율</th><th>㉓ 기본 감면세액(㉑ × ㉒)</th></tr><tr><td class="n">${x?w0(x.base):''}</td><td>${[25,50,75,100].map(v=>`${ck(x?.rate===v)} ${v}%`).join(' &nbsp; ')}</td><td class="n">${x?w0(x.amt):''}</td></tr></table>
+<h4>추가감면(최저한세 배제)</h4><p>공제요건: 해당 과세연도 상시근로자 수가 최소고용인원(${x?.need??'10명 또는 5'}명) 이상인지 여부 ${ck(x?.meet)} 여 ${ck(x&&x.meet===false)} 부</p>
+<table><tr><th>㉔ 해당 과세연도</th><th>㉕ 직전 과세연도</th><th>㉖ 증가(㉔-㉕)</th><th>㉙ 고용증가율</th><th>㉚ 한도율</th><th>㉛ 추가감면율</th></tr><tr><td class="n">${x?.cur??''}</td><td class="n">${x?.pri??''}</td><td class="n">${x?.inc!=null?+x.inc.toFixed(2):''}</td><td class="n">${x?.up!=null?x.up+'%':''}</td><td class="n">${x?.cap?x.cap+'%':''}</td><td class="n">${x?.cap?x.ar+'%':''}</td></tr></table>
+<table><tr><th>㉜ 추가 감면세액(㉗ × ㉘)</th><td class="n">${x?w0(x.add):''}</td></tr><tr><th>㉝ 총 감면세액${x&&!x.y25?'(2024년 이전 창업분은 5억원 한도 없음)':'[Min{(㉓+㉜), 5억원}]'}</th><td class="n">${x?w0(x.tot):''}</td></tr></table>${sign(s,'「조세특례제한법 시행령」 제5조제26항에 따라 감면세액계산서를 제출하며 감면을')}`}
+const ICODE=yr=>yr?['1B1','1B2','1B3','1B9']:['13W','13X','13Y','13Z'];
+function form1(s,r,c,t){const o=t.sel,L=[],I=c.out.find(x=>x.id==='i'),E0=c.out.find(x=>x.id==='e'),l=c.out.find(x=>x.id==='l');
+ if(o?.i)I.lines.forEach(x=>{L.push([`${I.yr?'임시 ':''}통합투자세액공제(${ATY[x.t]})`,'영 제21조제13항',ICODE(I.yr)[x.t],x.rate+'%',x.amt,x.amt*(o.i.a?o.i.use/o.i.a:0)])});
+ if(o?.e)L.push(['통합고용세액공제','영 제26조의8제11항','18S','1명당 금액',o.e.a,o.e.use]);
+ if(o?.l)L.push([`일반 연구 및 인력개발비 세액공제(최저한세 적용${r.sme?'제외':'대상'})`,'영 제9조제14항',r.sme?'16B':'13M',l.inc?`증가분 ${l.rate}%`:+l.rate.toFixed(2)+'%',o.l.a,o.l.use]);
+ const A=assetsOf(s),u=+s.unit||1,big=A.filter(a=>(P(a.a)||0)*u-(P(a.g)||0)*u>=1e8),ok=A.filter(a=>!a.w).reduce((v,a)=>v+((P(a.a)||0)-(P(a.g)||0))*u,0),ty=new Set(A.map(a=>+a.t||0)),nu=(I?.yr?17:13);
+ return`<p class="no">■ 조세특례제한법 시행규칙 [별지 제1호서식] &lt;개정 2026. 3. 20.&gt;</p><h3>세액공제신청서</h3>${who(s,r)}
+<h4>❸ 신청 내용</h4><table><thead><tr><th>⑥ 구분</th><th>⑦ 근거법령</th><th>⑧ 코드</th><th>⑨ 공제율</th><th>⑩ 대상세액</th><th>⑪ 공제세액</th></tr></thead><tbody>${L.map(x=>`<tr>${x.map((v,i)=>`<td${i>3?' class="n"':''}>${i>3?w0(v):X(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="6">${t.T==null?'과세표준을 넣으면 채워집니다.':'선택한 조합에 이 서식으로 신청할 세액공제가 없습니다.'}</td></tr>`}<tr><th colspan="2">세액공제 합계</th><td>1A3</td><td></td><td class="n">${L.length?w0(L.reduce((a,x)=>a+x[4],0)):''}</td><td class="n">${L.length?w0(L.reduce((a,x)=>a+x[5],0)):''}</td></tr></tbody></table>${o?.s?'<p>성실신고 확인비용 세액공제는 별도의 세액공제신청서로 냅니다.</p>':''}${o?.cf?'<p>이월된 세액공제는 세액공제조정명세서(3)에 적습니다.</p>':''}${sign(s,'「조세특례제한법」 및 같은 법 시행령에 따라 위와 같이 세액공제를')}
+${o?.i?`<div class="pb"></div><p class="no">■ [별지 제1호서식 부표(1)] &lt;개정 2025. 10. 31.&gt;</p><h3>투자자산 명세서</h3><table><tr><th>과세연도</th><td>${dk(r.fs)} ~ ${dk(r.fe)}</td><th>법인명</th><td>${X(s.corp)}</td><th>사업자등록번호</th><td>${X(s.bno)}</td></tr></table><h4>1. 투자대상 자산의 종류</h4><p>${[0,1,2,3].map(i=>`${ck(ty.has(i))} ${nu+i}) ${I.yr?'임시 ':''}통합투자세액공제-${ATY[i]} [코드: ${ICODE(I.yr)[i]}]`).join('<br>')}</p>
+<h4>2. 투자 자산별 명세 (단위: 원)</h4><table><thead><tr><th>① 종류</th><th>② 소재지</th><th>③ 투자적격</th><th>④ 자산명칭</th><th>⑤ 구입처</th><th>사업자등록번호</th><th>⑥ 세금계산서 발행일</th><th>⑦ 투자금액</th></tr></thead><tbody>${big.map(a=>`<tr><td>${nu+(+a.t||0)}</td><td>${X(a.ad)}</td><td>${a.w?'부':'여'}</td><td>${X(a.n)}</td><td>${X(a.sn)}</td><td>${X(a.sb)}</td><td>${X(a.dt)}</td><td class="n">${w0(((P(a.a)||0)-(P(a.g)||0))*u)}</td></tr>`).join('')||'<tr><td colspan="8">1억원 이상인 자산이 없습니다.</td></tr>'}<tr><th colspan="7">합계(적격 자산, 1억원 미만 포함)</th><td class="n">${w0(ok)}</td></tr></tbody></table>`:''}`}
+
 function credits(s,r){
+  const H=hc(s);
   const u=+s.unit||1,M=k=>{const v=P(s[k]);return v==null?null:v*u},won=v=>Math.floor(v).toLocaleString('ko-KR')+'원',p=v=>+v.toFixed(2)+'%';
   const {fs,fe}=r,y27=fs&&fs>=D('2027-01-01'),sm=r.done&&r.small,sme=r.done&&r.sme;
   const type=!r.done?'?':r.small?'소기업':r.sme?(r.gr.st==='Y'?'유예기간 중소기업':'중소기업(소기업 아님)'):r.mid==='Y'?'중견기업':r.mid==='R'?'중견기업(연구·인력개발비 공제만)':r.mid==='?'?'중소기업 아님(중견 여부 미정)':'중소·중견기업 아님';
@@ -526,13 +669,15 @@ function credits(s,r){
         else if((t==='p'||t==='q'&&y27)&&!sm&&metro)v=y27?15:fs>=D('2025-01-01')?10:null;
         else{v=sm?(metro?20:30):metro?0:15;if(t==='h')v/=2}
         return[b.nm,v]});
-      x.rates=rt;const g=rt.filter(a=>a[1]>0);
+      const g=rt.filter(a=>a[1]>0);
       if(g.length){x.st='Y';x.calc='세금 × '+[...new Set(g.map(a=>p(a[1])))].join(', ')}
       else if(rt.some(a=>a[1]===null)){x.st='C';x.calc='2025년 전 개시분은 종전 규정 확인'}
       else{x.st='N';x.calc='업종은 맞지만 감면율 없음';x.notes.push('소기업이 아닌 중소기업은 수도권 사업장에 감면율이 없습니다(일부 출판업 등 제외).')}
-      if(rt.length>1)x.notes.push('사업별 감면율: '+rt.map(a=>`${a[0]} ${a[1]==null?'확인 필요':p(a[1])}`).join(', '));
+      x.per=B.map(b=>b.sp==='Y'?(rt.shift()||[])[1]:0);const rt2=B.map((b,i)=>[b.nm,x.per[i],b.sp]).filter(a=>a[2]==='Y');
+      if(rt2.length>1)x.notes.push('사업별 감면율: '+rt2.map(a=>`${a[0]} ${a[1]==null?'확인 필요':p(a[1])}`).join(', '));
       if(s.hq==='y'&&s.site==='n')x.notes.push('본점이 수도권에 있으면 모든 사업장을 수도권에 있는 것으로 봅니다.')}
-    x.notes.push('한도는 1억원입니다. 상시근로자가 줄면 1명당 500만원씩 한도가 줄어듭니다.','감면 업종에서 생긴 소득에 대한 세액에만 적용합니다.')}}
+    const dn=Math.max(0,-(H?H.et:P(s.et)||0));x.lim=Math.max(0,1e8-5e6*dn);
+    x.notes.push(dn?`상시근로자가 ${dn}명 줄어 한도는 ${won(x.lim)}입니다.`:'한도는 1억원입니다. 상시근로자가 줄면 1명당 500만원씩 한도가 줄어듭니다.','감면 업종에서 생긴 소득에 대한 세액에만 적용합니다.')}}
   // 2 창업
   {const x=add('c','창업중소기업 세액감면','감면','조특법 제6조','st',{}),f=D(s.found);
    if(x.ind!=='N'&&x.ind!=='?'){
@@ -550,7 +695,9 @@ function credits(s,r){
       if(c27){if(s.cs==='p'&&yo)v=50;else{x.st='C';x.calc=`세금 × ${yo?'75~100%':'25~70%'}`;x.notes.push('2027년 이후 창업은 지방우대 1~4권역별로 비율이 다릅니다. 권역을 정할 시행령이 확인되지 않아 범위로 표시합니다.')}}
       else if(c26)v=s.cs==='n'||s.cs==='d'?(yo?100:50):s.cs==='m'?(yo?75:25):(yo?50:0);
       else v=s.cs==='p'?(yo?50:0):(yo?100:50);
-      if(v!=null){if(s.cv&&v<50){v=50;x.notes.push('창업 후 3년 이내에 벤처확인을 받은 기업 기준 50%입니다. 감면기간은 벤처확인일 이후 최초 소득발생연도부터 셉니다.')}
+      if(v!=null){if(s.cv&&v<50){v=50;x.code='174';x.notes.push('창업 후 3년 이내에 벤처확인을 받은 기업 기준 50%입니다. 감면기간은 벤처확인일 이후 최초 소득발생연도부터 셉니다.')}
+        if(s.ce&&v<50){v=50;x.code='13E';x.notes.push('에너지신기술중소기업 기준 50%입니다. 감면기간은 해당하게 된 날 이후 최초 소득발생연도부터 셉니다.')}
+        if(s.cg&&f<D('2025-01-01')&&v===50&&!s.cy&&(s.cs!=='p'||x.code)&&n!=null&&n<=2){v=75;x.notes.push('2024년까지 창업한 신성장 서비스업은 처음 3개 사업연도 75%, 다음 2년 50%입니다(제6조 제5항).')}
         if(v){x.st=n==null?'C':'Y';x.calc='세금 × '+v+'%';x.rate=v}else{x.st='N';x.calc='과밀억제권역의 일반 창업은 제외'}}
       if(n==null)x.notes.push('최초 소득발생 사업연도를 넣으면 감면기간(그 해와 다음 4년) 안인지 판정합니다.');else x.notes.push(`감면기간 5개 사업연도 중 ${n+1}번째입니다.`);
       if(tiny&&!s.cy)x.notes.push(`연 수입금액 ${lim/1e4}만원 이하라 청년창업과 같은 비율을 적용했습니다(제6조 제6항).`)}
@@ -558,20 +705,24 @@ function credits(s,r){
     x.notes.push('창업 당시부터 대상 업종이어야 합니다. 2025년 이후 창업분은 한 해 감면 한도가 5억원입니다.')}}
   // 3 통합투자
   const cls=!r.done?null:sme?0:r.mid==='Y'?1:r.mid==='?'?null:2;
-  {const x=add('i','통합투자세액공제','공제','조특법 제24조','iv',{}),t=+(s.ity||0),v=M('inv'),yr=!fe?0:fe>=D('2025-12-31')&&fs<=D('2025-12-31')?2025:fe>=D('2024-12-31')&&fs<=D('2024-12-31')?2024:0;
+  {const AS=assetsOf(s),x=add('i','통합투자세액공제','공제','조특법 제24조','iv',{lines:[]}),yr=x.yr=!fe?0:fe>=D('2025-12-31')&&fs<=D('2025-12-31')?2025:fe>=D('2024-12-31')&&fs<=D('2024-12-31')?2024:0;
    if(x.ind!=='N'&&x.ind!=='?'){
-    const T=yr?[[12,14,25,yr===2025?30:25],[7,8,15,yr===2025?20:15],[1,3,15,yr===2025?20:15]]:[[10,12,25,30],[5,6,15,20],[1,3,15,20]];
+    const TB=yr?[[12,14,25,yr===2025?30:25],[7,8,15,yr===2025?20:15],[1,3,15,yr===2025?20:15]]:[[10,12,25,30],[5,6,15,20],[1,3,15,20]];
+    const amtOf=q=>Math.max(0,((P(q.a)||0)-(P(q.g)||0))*u),good=AS.filter(q=>!q.w),bad=AS.filter(q=>q.w&&amtOf(q)>0);
     if(cls==null){x.st='C';x.calc=r.done?'중견기업 여부 필요':'중소기업 판단을 먼저 마치세요'}
-    else if(s.ix){x.st='N';x.calc='공제 제외 자산'}
-    else if(s.site==='p'&&s.iz){x.st='N';x.calc='과밀억제권역 투자 배제'}
-    else{const a=T[cls][t],hi=y27?a*1.5:a;x.rate=a;x.calc='투자액 × '+(y27?`${p(a)}~${p(hi)}`:p(a));
-      if(v>0){x.st='Y';const av=M('iav')||0,ex=q=>av>0&&v>av?Math.min((v-av)*.1,q*2):0,q=v*a/100,q2=v*hi/100;x.amt=q+ex(q);x.amt2=y27?q2+ex(q2):null;if(ex(q))x.notes.push(`직전 3년 평균을 넘은 투자액의 10%인 추가공제 ${won(ex(q))}을 더했습니다.`)}
+    else if(AS.length&&!good.length){x.st='N';x.calc=AS.every(q=>q.w==='zone')?'과밀억제권역 투자 배제':'공제 제외 자산'}
+    else{const by=[0,1,2,3].map(t=>[t,good.filter(q=>(+q.t||0)===t).reduce((v,q)=>v+amtOf(q),0)]).filter(q=>q[1]>0),v=by.reduce((n,q)=>n+q[1],0),t0=by.length?by[0][0]:+(good[0]?.t||0),a=TB[cls][t0],hi=y27?1.5:1;x.rate=a;
+      x.calc=by.length>1?'투자액 × '+by.map(q=>`${ATY[q[0]]} ${p(TB[cls][q[0]])}`).join(', '):'투자액 × '+(y27?`${p(a)}~${p(a*hi)}`:p(a));
+      if(v>0){x.st='Y';const av=M('iav')||0,q=by.reduce((n,z)=>n+z[1]*TB[cls][z[0]]/100,0),ex=k=>av>0&&v>av?Math.min((v-av)*.1,k*2):0;x.amt=q+ex(q);x.amt2=y27?q*hi+ex(q*hi):null;x.lines=by.map(z=>({t:z[0],rate:TB[cls][z[0]],base:z[1],amt:z[1]*TB[cls][z[0]]/100+ex(q)*z[1]/v}));
+        if(ex(q))x.notes.push(`직전 3년 평균을 넘은 투자액의 10%인 추가공제 ${won(ex(q))}을 더했습니다.`)}
+      if(bad.length)x.notes.push('제외한 자산: '+bad.map(q=>`${q.n||'이름 없는 자산'}(${AWHY.find(z=>z[0]===q.w)[1]})`).join(', '));
+      if(AS.some(q=>P(q.g)>0))x.notes.push('국가 등에서 받은 출연금·이자지원 상당액을 투자금액에서 뺐습니다(제127조 제1항).');
       if(yr)x.notes.push(`${yr}. 12. 31.이 속하는 사업연도의 임시투자세액공제율입니다.`);
       if(y27)x.notes.push('2027년 이후 개시 사업연도는 투자 지역 권역에 따라 1배, 1.1배, 1.3배, 1.5배를 곱합니다. 권역을 정할 시행령이 확인되지 않아 범위로 표시합니다.')}
     if(s.site==='p')x.notes.push(cls===2||cls===1?'중소기업이 아닌 기업이 1990년 이후 과밀억제권역에 새로 두거나 옮긴 사업장의 투자는 원칙적으로 배제됩니다(제130조 제2항).':'과밀억제권역의 증설투자는 배제됩니다(제130조). 공장은 연면적이 늘어난 투자, 공장이 아닌 사업장은 설비를 추가한 투자가 증설입니다. 산업단지·공업지역은 예외입니다.');
     x.notes.push('토지, 건축물, 중고품, 리스, 임대용 자산은 제외됩니다. 차량, 소프트웨어 등은 업종별로 인정 범위가 다릅니다(시행규칙 제12조).')}}
   // 4 통합고용
-  {const x=add('e','통합고용세액공제','공제','조특법 제29조의8','em',{}),nw=fe&&fe>=D('2026-12-31'),t=P(s.et),ya=P(s.ey)||0,out=s.site==='n';
+  {const x=add('e','통합고용세액공제','공제','조특법 제29조의8','em',{}),nw=fe&&fe>=D('2026-12-31'),t=H?H.et:P(s.et),ya=H?H.ey:P(s.ey)||0,out=s.site==='n';
    if(x.ind!=='N'){
     if(fe&&fe>D('2029-12-30')){x.st='N';x.calc='2028년까지 적용'}
     else if(cls==null){x.st='C';x.calc=r.done?'중견기업 여부 필요':'중소기업 판단을 먼저 마치세요'}
@@ -585,12 +736,14 @@ function credits(s,r){
         else{let a=y*A[0]+o*A[1];if(cls===1&&nw)a-=o>=5?1500:o*300+(5-o)*500;if(cls===2&&nw)a-=o>=10?0:(10-o)*300;x.amt=Math.max(0,a)*1e4;if(x.st!=='C')x.st='Y'}}
       else if(t!=null){x.st='N';x.calc='상시근로자가 늘지 않음'}
       x.notes.push(nw?(y27?'직전 사업연도 대비 증가분만 계산했습니다. 전전·전전전 사업연도 대비 유지분은 1명당 금액이 더 크니 따로 더해야 합니다.':'직전 사업연도 대비 증가분입니다. 2025년에 늘어난 인원은 종전 규정에 따라 별도로 이어서 공제합니다.'):'고용이 유지되면 중소·중견기업은 다음 2개 사업연도에도 공제합니다.')}
+    if(H)x.notes.unshift(`상시근로자 ${H.pt.avg}명 → ${H.ct.avg}명(증감 ${H.et}명), 청년 등 증감 ${H.ey}명.`);
+    const ec=M('ec')||0;if(ec>0){x.amt=(x.st==='Y'||x.st==='C'?x.amt||0:0)+ec;if(x.st!=='C')x.st='Y';x.calc=x.calc==='상시근로자가 늘지 않음'?'종전 규정 2·3차연도 공제':x.calc;x.notes.push(`종전 규정으로 이어받는 공제액 ${won(ec)}을 더했습니다. 최초 공제연도보다 인원이 줄지 않았어야 합니다.`)}
     x.notes.push('임원, 최대주주와 그 친족, 1년 미만 계약자는 상시근로자에서 뺍니다.')}}
   // 5 연구개발
   {const x=add('l','연구·인력개발비 세액공제','공제','조특법 제10조',null,{}),v=M('rd'),pv=M('rdp'),k=!r.done?null:sme?0:r.mid==='Y'||r.mid==='R'?1:r.mid==='?'?null:2;
     if(k==null){x.st='C';x.calc=r.done?'중견기업 여부 필요':'중소기업 판단을 먼저 마치세요'}
     else{const a=k===2?(r.sales&&v?Math.min(2,v/r.sales*50):2):[25,8][k],h=y27?Math.min(50,a*1.5):a;x.rate=a;x.calc='비용 × '+(k===2&&!v?'최대 '+(y27?'3%':'2%'):y27?`${p(a)}~${p(h)}`:p(a));
-      if(s.lab&&v>0){x.st='Y';let q=v*a/100;const inc=pv!=null&&v>pv?(v-pv)*[50,40,25][k]/100:0;if(inc>q&&pv>0){x.notes.push(`전년 대비 증가분 방식(${won(inc)})이 더 큽니다. 다만 직전연도 비용이 4년 평균 이상이어야 고를 수 있어 아래 금액은 당기분 방식입니다.`)}x.amt=q;x.amt2=y27?v*h/100:null}
+      if(s.lab&&v>0){x.st='Y';let q=v*a/100;const inc=pv!=null&&v>pv?(v-pv)*[50,40,25][k]/100:0;const av4=M('rda');if(inc>q&&pv>0){if(av4>0&&pv>=av4){x.notes.push(`전년 대비 증가분 방식(${won(inc)})이 당기분 방식(${won(q)})보다 커서 증가분으로 계산했습니다.`);q=inc;x.inc=1;x.rate=[50,40,25][k];x.calc='전년 대비 증가분 × '+x.rate+'%'}else x.notes.push(`전년 대비 증가분 방식(${won(inc)})이 더 큽니다. ${av4==null?'직전 4년 연평균 발생액을 넣으면 고를 수 있는지 판정합니다.':'하지만 직전연도 비용이 4년 평균보다 적어 고를 수 없습니다.'}`)}x.amt=q;x.amt2=y27&&!x.inc?v*h/100:null}
       else if(v>0&&!s.lab){x.st='C';x.notes.push('자체 연구개발비는 인정받은 기업부설연구소나 연구개발전담부서의 비용이어야 합니다.')}
       if(y27)x.notes.push('2027년 이후 개시 사업연도는 발생 지역 권역에 따라 최대 1.5배(비율 한도 50%)입니다.')}
     x.notes.push('법 제10조에는 업종 제한이 없습니다. 연구소 인정 요건은 따로 확인하세요.','신성장·원천기술은 중소기업 30~40%, 국가전략기술은 40~50%입니다.')}
@@ -613,17 +766,18 @@ function credits(s,r){
 <script>
 {
 const $=i=>document.getElementById(i),E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const KEY='sme-judge-v1',B=()=>({i:'',k:'',c:'',a:'',d:''}),R=()=>({n:'',d:'up',ty:'dir',p1:'',p2:'',s:''});
-const base=()=>({corp:'',bno:'',fs:'2026-01-01',fe:'2026-12-31',found:'',unit:'1',biz:[B()],rel:[],wy:'sales'});
+const KEY='sme-judge-v1',B=()=>({i:'',k:'',c:'',a:'',d:'',inc:''}),AS=()=>({n:'',t:'0',ad:'',w:'',sn:'',sb:'',dt:'',a:'',g:''}),MM=()=>({ct:Array(12).fill(''),pt:Array(12).fill(''),cy:Array(12).fill(''),py:Array(12).fill('')}),R=()=>({n:'',d:'up',ty:'dir',p1:'',p2:'',s:''});
+const base=()=>({corp:'',bno:'',fs:'2026-01-01',fe:'2026-12-31',found:'',unit:'1',biz:[B()],rel:[],as:[],mm:MM(),wy:'sales'});
+const mig=s=>{s={...base(),...s};if(!s.as.length&&P(s.inv)!=null)s.as=[{...AS(),n:'투자자산',t:String(s.ity||'0'),a:s.inv,w:s.ix?'land':s.iz?'zone':''}];for(const k of['inv','ity','ix','iz'])delete s[k];s.mm={...MM(),...s.mm};return s};
 const ex=o=>({...base(),unit:'100000000',ex:1,...o});
 const EX=[
-['새 기계 2억원을 산 소기업',ex({unit:'1',corp:'덕수 주식회사',found:'2015-04-01',biz:[{i:'C25',k:'',c:'',a:'3,000,000,000',d:'C:제조업(직접 제조)'}],sales:'3,000,000,000',asset:'2,500,000,000',prev:'sme',own:'70',emp:'15',hq:'n',site:'n',inv:'200,000,000'})],
+['새 기계 2억원을 산 소기업',ex({unit:'1',corp:'덕수 주식회사',found:'2015-04-01',biz:[{i:'C25',k:'',c:'',a:'3,000,000,000',d:'C:제조업(직접 제조)'}],sales:'3,000,000,000',asset:'2,500,000,000',prev:'sme',own:'70',emp:'15',hq:'n',site:'n',inv:'200,000,000',tb:'350,000,000',mm:{...MM(),ct:Array(12).fill('15'),pt:Array(12).fill('14')}})],
 ['매출이 기준을 넘은 해(유예 시작)',ex({corp:'한빛정밀 주식회사',found:'2009-03-02',biz:[{i:'C29',k:'',c:'',a:'1,180',d:'C:제조업(직접 제조)'},{i:'G',k:'',c:'',a:'95',d:'G:도매업·소매업(통신판매 제외)'}],sales:'1,275',asset:'940',prev:'sme',own:'62',emp:'310',hq:'n',site:'n',inv:'20',et:'6',ey:'4'})],
 ['요건을 갖춘 소기업',ex({corp:'다온소프트 주식회사',found:'2019-05-10',biz:[{i:'J',k:'',c:'',a:'42',d:'J:소프트웨어 개발 및 공급업'}],hq:'y',site:'p',lab:true,rd:'5',rdp:'4',sales:'42',asset:'31',prev:'sme',own:'80',emp:'24'})],
 ['관계기업 합산으로 초과',ex({corp:'미래식품 주식회사',found:'2005-07-01',biz:[{i:'C10',k:'',c:'',a:'700',d:'C:제조업(직접 제조)'}],hq:'n',site:'n',sales:'700',asset:'520',prev:'sme',rel:[{n:'미래홀딩스',d:'up',ty:'dir',p1:'60',p2:'',s:'350'},{n:'미래유통',d:'down',ty:'dir',p1:'40',p2:'',s:'500'}]})],
 ['가족 임대법인',ex({corp:'서진빌딩 주식회사',found:'2012-02-01',biz:[{i:'L',k:'rent',c:'',a:'12',d:'L:부동산 임대업'}],hq:'y',site:'p',sf:'0.03',sales:'12',asset:'180',prev:'sme',own:'100',emp:'1',rent:'12'})],
 ['3년 유예가 끝난 해',ex({corp:'동해전자 주식회사',found:'1998-04-01',biz:[{i:'C26',k:'',c:'',a:'1,430',d:'C:제조업(직접 제조)'}],hq:'n',site:'n',sales:'1,430',asset:'1,600',prev:'grace',on:'2022-12-31',wy:'sales',y3:'1,210',y2:'1,300',y1:'1,390'})]];
-let S,res,cr,view='sme';document.querySelectorAll('.reg').forEach(e=>e.innerHTML=REG.map(([k,n])=>`<option value="${k}">${n}</option>`).join(''));
+let S,res,cr,tx,view='sme',ftab='51';document.querySelectorAll('.reg').forEach(e=>e.innerHTML=REG.map(([k,n])=>`<option value="${k}">${n}</option>`).join(''));
 $('preset').insertAdjacentHTML('beforeend',EX.map((e,i)=>`<option value="${i}">${e[0]}</option>`).join(''));
 const opt=(a,v)=>a.map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
 function lists(){
@@ -632,7 +786,7 @@ function lists(){
  <label class="t">제외 업종 여부<select id="biz${i}k" data-l="biz" data-i="${i}" data-f="k">${opt(KIND,b.k)}</select></label>
  <label class="t">사업수입금액<input id="biz${i}a" data-l="biz" data-i="${i}" data-f="a" data-m inputmode="numeric" value="${E(b.a)}"></label>
  <label class="t">기준경비율 코드<input id="biz${i}c" data-l="biz" data-i="${i}" data-f="c" value="${E(b.c)}"></label></div></div>`).join('');
- cbiz();
+ cbiz();more();
  $('rel').innerHTML=S.rel.map((x,i)=>`<div class="row"><div class="h"><h3>관계기업 ${i+1}</h3><button data-del="rel" data-i="${i}">삭제</button></div><div class="g">
  <label class="t">기업명<input id="rel${i}n" data-l="rel" data-i="${i}" data-f="n" value="${E(x.n)}"></label>
  <label class="t">관계<select id="rel${i}d" data-l="rel" data-i="${i}" data-f="d">${opt([['up','당사를 지배하는 기업'],['down','당사가 지배하는 기업']],x.d)}</select></label>
@@ -640,20 +794,63 @@ function lists(){
  <label class="t">${x.ty==='ind'?'지배기업의 자회사 지분율(%)':'지배기업의 지분율(%)'}<input id="rel${i}p1" data-l="rel" data-i="${i}" data-f="p1" inputmode="decimal" value="${E(x.p1)}"></label>
  ${x.ty==='ind'?`<label class="t">자회사의 손자기업 지분율(%)<input id="rel${i}p2" data-l="rel" data-i="${i}" data-f="p2" inputmode="decimal" value="${E(x.p2)}"></label>`:''}
  <label class="t">관계기업 매출액<input id="rel${i}s" data-l="rel" data-i="${i}" data-f="s" data-m inputmode="numeric" value="${E(x.s)}"></label></div><p class="s" id="rh${i}" style="margin-top:8px"></p></div>`).join('')}
+function more(){
+ $('as').innerHTML=S.as.map((x,i)=>{const f=(k,l,o='')=>`<label class="t">${l}<input id="as${i}${k}" data-l="as" data-i="${i}" data-f="${k}" value="${E(x[k])}" ${o}></label>`;return`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px"><div class="h"><b>투자자산 ${i+1}</b><button data-del="as" data-i="${i}">삭제</button></div><div class="g">${f('n','자산 명칭')}${f('a','투자금액(부가세 제외)','data-m inputmode="numeric"')}
+ <label class="t">시설 구분<select id="as${i}t" data-l="as" data-i="${i}" data-f="t">${opt(ATY.map((n,j)=>[String(j),n]),String(x.t||'0'))}</select></label><label class="t">투자 적격 여부<select id="as${i}w" data-l="as" data-i="${i}" data-f="w">${opt(AWHY,x.w||'')}</select></label>
+ ${f('ad','설치 장소')}${f('sn','구입처')}${f('sb','구입처 사업자등록번호')}${f('dt','세금계산서 발행일','type="date"')}${f('g','출연금·이자지원 차감액','data-m inputmode="numeric"')}</div></div>`}).join('');
+ const m0=D(S.fs)?.getMonth()||0;$('mm').innerHTML='<table><thead><tr><th class="name">구분</th>'+Array.from({length:12},(_,i)=>`<th>${(m0+i)%12+1}월</th>`).join('')+'<th></th></tr></thead><tbody>'+[['ct','당기 전체'],['pt','직전 전체'],['cy','당기 청년 등'],['py','직전 청년 등']].map(([k,n])=>`<tr><th class="name">${n}</th>${S.mm[k].map((v,i)=>`<td><input id="mm${k}${i}" data-l="mm" data-i="${k}" data-f="${i}" inputmode="decimal" value="${E(v)}" aria-label="${n} ${(m0+i)%12+1}월"></td>`).join('')}<td><button data-same="${k}">첫 달로 채우기</button></td></tr>`).join('')+'</tbody></table>'}
 function cbiz(){const L=S.biz.map((b,i)=>[b,i]).filter(([b])=>b.i);
- $('cbiz').innerHTML=L.map(([b,i])=>`<div class="row"><label class="t">${E(b.i+' '+IND.find(x=>x.c===b.i).n)}<select id="biz${i}d" data-l="biz" data-i="${i}" data-f="d">${opt([['','세부업종 선택'],...subOf(b.i).map(x=>[x.id,x.n])],b.d)}</select></label></div>`).join('')||'<div class="row"><p>먼저 <a href="#sme">중소기업 판단</a>에서 업종을 고르세요.</p></div>'}
+ $('cbiz').innerHTML=L.map(([b,i])=>`<div class="row"><label class="t">${E(b.i+' '+IND.find(x=>x.c===b.i).n)}<select id="biz${i}d" data-l="biz" data-i="${i}" data-f="d">${opt([['','세부업종 선택'],...subOf(b.i).map(x=>[x.id,x.n])],b.d)}</select></label><label class="t" style="margin-top:10px">이 사업의 소득금액<input id="biz${i}inc" data-l="biz" data-i="${i}" data-f="inc" data-m inputmode="numeric" value="${E(b.inc)}"><small>감면세액 계산용. 비우면 과세표준으로 추정</small></label></div>`).join('')||'<div class="row"><p>먼저 <a href="#sme">중소기업 판단</a>에서 업종을 고르세요.</p></div>'}
 const ST={Y:['Y','적용 가능'],I:['W','상황 입력 전'],C:['W','확인 필요'],N:['N','대상 아님']},IT={Y:['Y','해당'],P:['W','일부 해당'],'?':['W','선택 필요'],N:['N','제외'],A:['Y','제한 없음']};
 const amt=x=>x.amt==null?'':'약 '+Math.floor(x.amt).toLocaleString('ko-KR')+'원'+(x.amt2?' ~ '+Math.floor(x.amt2).toLocaleString('ko-KR')+'원':'');
-function drawC(){cr=credits(S,res);const L=['회사의 상황','확인할 제도','구분','업종','판정','계산'];
+const won=v=>w0(v)+'원';
+function drawT(){tx=taxCalc(S,res,cr);const h=tx.h;$('mmH').textContent=h?`당기 ${h.ct.avg}명, 직전 ${h.pt.avg}명, 증감 ${h.et}명. 청년 등 증감 ${h.ey}명.${h.ct.n<12&&fyMonths(res.fs||new Date,res.fe||new Date)>h.ct.n||h.pt.n<12?' 비어 있는 달은 계산에서 뺐습니다.':''}`:'당기와 직전 전체 인원을 채우면 평균을 계산합니다.';
+ $('ttH').textContent=tx.T!=null&&tx.auto?`자동 계산 ${won(tx.T)}${tx.small?' (소규모 임대법인 세율)':''}`:'비우면 세율로 자동 계산';
+ if(tx.T==null){$('sim').innerHTML='<p class="s" style="margin-top:12px">'+(res.done?'과세표준을 넣으면 조합별로 비교합니다.':'중소기업 판단을 먼저 마치세요.')+'</p>';return}
+ const L=['조합','감면·공제','법인세','농특세','합계 부담','이월액'];
+ $('sim').innerHTML=`<table class="stack"><thead><tr>${L.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${tx.S.map(o=>`<tr class="${o===tx.sel?'on':''}"><td data-l="조합">${o.nm}${o===tx.best&&tx.S.length>1?' <b class="Y">부담 최소</b>':''}${o===tx.sel?' (서식에 사용)':''}</td>${[o.use,o.tax,o.nt,o.sum,o.carry].map((v,i)=>`<td data-l="${L[i+1]}" class="num">${w0(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <details class="det" style="border:0" id="simd"${window.__sd?' open':''}><summary>${E(tx.sel.nm)} 계산 과정</summary><ul><li>산출세액 ${won(tx.T)}, 최저한세 ${won(tx.min)}(과세표준 × ${tx.minRate})</li>${tx.sel.L.map(l=>`<li>${l.k}: 대상 ${won(l.a)}, 적용 ${won(l.use)}${l.cut>0?`, 최저한세·한도로 못 받은 금액 ${won(l.cut)}`:''}</li>`).join('')}${tx.sel.drop?`<li>창업감면을 고르면 통합고용세액공제 ${won(tx.sel.drop)}은 받을 수 없습니다.</li>`:''}<li>법인세 ${won(tx.sel.tax)}, 농어촌특별세 ${won(tx.sel.nt)}(통합투자·통합고용 공제세액의 20%)</li>${tx.sel.carry?`<li>못 받은 세액공제 ${won(tx.sel.carry)}은 10년간 이월합니다. 세액감면은 이월되지 않습니다.</li>`:''}${tx.notes.map(n=>`<li>${E(n)}</li>`).join('')}</ul></details>`;$('simd').ontoggle=e=>window.__sd=e.target.open}
+const FO=['51','1','2','22'],FM={'51':['중소기업 등 기준검토표','법인세 별지 제51호',()=>form51(S,res)],'1':['세액공제신청서·투자자산 명세서','조특법 별지 제1호',()=>form1(S,res,cr,tx)],'2':['세액감면(면제)신청서','조특법 별지 제2호',()=>form2(S,res,cr,tx)],'22':['창업 감면세액계산서','조특법 별지 제2호의2',()=>form22(S,res,cr,tx)]};
+function drawF(){$('ftabs').innerHTML=FO.map(k=>[k,FM[k]]).map(([k,v])=>`<button data-ft="${k}" aria-pressed="${k===ftab}">${v[1]} ${v[0]}</button>`).join('');
+ const o=tx.sel,use={'51':1,'1':o?.i||o?.e||o?.l,'2':o?.r||o?.c1||o?.c2,'22':o?.c1||o?.c2};$('fnote').textContent=!res.done?'중소기업 판단을 마쳐야 서식이 완성됩니다.':tx.T==null?'세액공제·감면 판단에서 과세표준을 넣으면 신청서의 금액이 채워집니다.':`선택한 조합: ${o.nm}. 낼 서식: ${FO.filter(k=>use[k]).map(k=>FM[k][1]).join(', ')}.`;$('pf').innerHTML=FM[ftab][2]()}
+function drawC(){cr=credits(S,res);drawT();drawF();const L=['회사의 상황','확인할 제도','구분','업종','판정','계산'];
  $('ctn').textContent=`기업 구분: ${cr.type==='?'?'중소기업 판단을 먼저 마치세요':cr.type}. ${res.fe?ds(res.fe)+' 종료 사업연도 기준입니다.':''}`;
  $('ct').tBodies[0].innerHTML=cr.out.map(x=>`<tr class="${x.st==='Y'?'on':x.st==='N'?'off':''}">${[SIT[x.id],x.nm,x.kind].map((v,i)=>`<td data-l="${L[i]}">${v}</td>`).join('')}<td data-l="업종" class="${IT[x.ind][0]}">${IT[x.ind][1]}</td><td data-l="판정" class="${ST[x.st][0]}">${ST[x.st][1]}</td><td data-l="계산">${E(x.calc)}${x.amt!=null&&x.st!=='N'?`<span class="amt num">${amt(x)}</span>`:''}</td></tr>`).join('');
  const op=new Set([...document.querySelectorAll('.det[open]')].map(e=>e.dataset.id)),first=!$('crd').children.length;
  $('crd').innerHTML=cr.out.map(x=>`<details class="det" data-id="${x.id}"${op.has(x.id)||first&&x.st==='Y'?' open':''}><summary>${x.nm}<span class="tagl">${x.law}</span></summary><ul>${x.by.map(([n,k,m])=>`<li><b class="${IT[k][0]}">${k==='Y'?'업종 해당':k==='N'?'업종 제외':'세부업종 선택 필요'}</b> ${E(n)}${m?'. '+E(m):''}</li>`).join('')}${x.st==='N'&&x.ind!=='N'?`<li>대상 아님: ${E(x.calc)}</li>`:''}${x.notes.map(n=>`<li>${E(n)}</li>`).join('')}</ul></details>`).join('');
  $('dup').innerHTML=cr.dup.map(x=>`<li>${E(x)}</li>`).join('')||'<li>적용할 수 있는 제도가 정해지면 표시됩니다.</li>'}
-function head(){const y=cr.out.filter(x=>x.st==='Y').length,[a,b]=view==='sme'?verdict(res):[cr.need?'세부업종을 골라 주세요':`업종 요건을 갖춘 제도 ${cr.n}개`,cr.need?'세부업종을 정해야 특별세액감면과 창업감면 대상인지 판정할 수 있습니다.':`지금 입력으로 적용할 수 있는 제도는 ${y?cr.out.filter(x=>x.st==='Y').map(x=>x.nm).join(', ')+'입니다.':'아직 없습니다. 지역과 회사 상황을 넣어 보세요.'}`];
- $('vd').textContent=a;$('vs').textContent=b;$('ns1').textContent=res.done?(res.sme?(res.reqOK?(res.small?'소기업':'중소기업'):'유예기간'):'중소기업 아님'):'입력 중';$('ns2').textContent=cr.need?'업종 선택 전':`적용 가능 ${y}개`}
-function go(){view=location.hash==='#credit'?'credit':'sme';for(const v of['sme','credit']){$('v-'+v).hidden=v!==view;v===view?$('n-'+v).setAttribute('aria-current','page'):$('n-'+v).removeAttribute('aria-current')}if(res)head()}
+const tag=r=>!r.done?'입력 미완성':r.sme?(r.reqOK?(r.small?'소기업':'중소기업'):'유예기간'):'중소기업 아님';
+function head(){const Y=cr.out.filter(x=>x.st==='Y'),y=Y.length;const T={sme:()=>verdict(res),
+ credit:()=>[cr.need?'세부업종을 골라 주세요':`업종 요건을 갖춘 제도 ${cr.n}개`,cr.need?'세부업종을 정해야 특별세액감면과 창업감면 대상인지 판정할 수 있습니다.':(y?`지금 입력으로 적용할 수 있는 제도는 ${Y.map(x=>x.nm).join(', ')}입니다.`:'아직 적용할 수 있는 제도가 없습니다. 지역과 회사 상황을 넣어 보세요.')+(tx.T!=null?` ${tx.sel.nm} 기준 당기 감면·공제는 ${won(tx.sel.use)}입니다.`:'')],
+ forms:()=>['신고서식 작성',`${S.corp||'이름 없는 법인'}, ${res.fe?ds(res.fe)+' 종료 사업연도':'사업연도 미입력'}. ${tag(res)}.`],
+ list:()=>[`판단한 회사 ${recs.length}곳`,recs.length?'회사를 열어 이어서 고치거나, 다음 사업연도로 넘길 수 있습니다.':'판단을 마친 뒤 위의 ‘목록에 저장’을 누르면 여기에 모입니다.']};
+ const [a,b]=T[view]();$('vd').textContent=a;$('vs').textContent=b;$('ns1').textContent=tag(res);$('ns2').textContent=cr.need?'업종 선택 전':`적용 가능 ${y}개`;$('ns3').textContent='서식 4종';$('ns4').textContent=`${recs.length}곳`}
+const VS=['sme','credit','forms','list'];
+function go(){const k=location.hash.slice(1);view=VS.includes(k)?k:'sme';for(const v of VS){$('v-'+v).hidden=v!==view;v===view?$('n-'+v).setAttribute('aria-current','page'):$('n-'+v).removeAttribute('aria-current')}if(res)head();if(view==='list')drawL()}
 addEventListener('hashchange',()=>{go();scrollTo(0,0)});
+// 회사 목록: 아티팩트에서는 계정 저장소(db), 그 밖에는 이 브라우저
+let recs=[],store=null;const LK='sme-companies-v1',rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const lsRead=()=>{try{return JSON.parse(localStorage.getItem(LK))||[]}catch{return[]}},ls={nm:'이 브라우저에 저장됩니다. 브라우저 기록을 지우면 함께 사라지니 ‘전체 백업 저장’으로 보관하세요.',async put(r){const a=lsRead().filter(x=>x.id!==r.id);a.push(r);localStorage.setItem(LK,JSON.stringify(a));recs=a;after()},async del(id){const a=lsRead().filter(x=>x.id!==id);localStorage.setItem(LK,JSON.stringify(a));recs=a;after()}};
+const after=()=>{if(res)head();if(view==='list')drawL()};
+const ready=(async()=>{if(!self.claude?.use){store=ls;recs=lsRead();return}
+ const db=await Promise.race([self.claude.use('db').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),12e3))]);if(!db){store=ls;recs=lsRead();return}
+ const c=db.collection('companies');store={nm:'이 아티팩트에 저장되어 같은 계정이면 다른 기기에서도 보입니다. 웹사이트 버전의 목록과는 따로 저장됩니다.',put:r=>c.doc(r.id).set({at:r.at,d:r.d}),del:id=>c.doc(id).delete()};
+ await new Promise(ok=>{const t=setTimeout(ok,1e4);try{c.onSnapshot(s=>{recs=s.docs.map(x=>({id:x.id,...x.data()}));clearTimeout(t);ok();after()},()=>{clearTimeout(t);store=ls;recs=lsRead();ok();after()})}catch{clearTimeout(t);store=ls;recs=lsRead();ok()}})})();
+const evalRec=x=>{try{const s=mig(JSON.parse(x.d)),r=judge(s),c=credits(s,r),t=taxCalc(s,r,c);return{x,s,r,c,t,g:tag(r),y:c.out.filter(o=>o.st==='Y').map(o=>o.nm)}}catch{return null}};
+function rows(){const q=$('lq').value.trim().toLowerCase().replace(/-/g,''),v=$('lv').value,o=$('lo').value;return recs.map(evalRec).filter(e=>e&&(!v||e.g===v)&&(!q||((e.s.corp||'')+(e.s.bno||'')).toLowerCase().replace(/-/g,'').includes(q))).sort((a,b)=>o==='nm'?(a.s.corp||'').localeCompare(b.s.corp||'','ko'):o==='use'?(b.t.sel?.use||0)-(a.t.sel?.use||0):b.x.at-a.x.at)}
+function drawL(){$('lsrc').textContent=store?store.nm:'목록을 불러오는 중입니다.';const L=['회사','사업연도','판정','제도','감면·공제','저장일',''],R=rows();
+ $('lt').tBodies[0].innerHTML=R.map(e=>`<tr>${[`<b>${E(e.s.corp||'이름 없음')}</b>${E(e.s.bno||'')}`,e.r.fe?`${ds(e.r.fe)} 종료`:'미입력',`<b class="${!e.r.done?'W':e.r.sme?'Y':'N'}">${e.g}</b>`,E(e.y.join(', '))||'없음',e.t.sel?won(e.t.sel.use):'과세표준 필요',ds(new Date(e.x.at)),`<div class="btns"><button data-op="${E(e.x.id)}">열기</button><button data-nx="${E(e.x.id)}">다음 연도로</button><button data-rm="${E(e.x.id)}">삭제</button></div>`].map((c,i)=>`<td data-l="${L[i]}"${[1,4,5].includes(i)?' class="num"':''}>${c}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="7">${recs.length?'조건에 맞는 회사가 없습니다.':'아직 저장한 회사가 없습니다.'}</td></tr>`}
+async function putRec(id){S.id=id;delete S.ex;const r={id,at:Date.now(),d:JSON.stringify(S)};try{await store.put(r);fill();say(`목록에 저장했습니다: ${S.corp}`)}catch{say('목록에 저장하지 못했습니다. 입력 파일로 저장해 두고 다시 시도하세요.')}}
+$('keep').onclick=async()=>{await ready;if(!S.corp?.trim()){say('법인명을 넣어야 목록에 저장할 수 있습니다.');location.hash='sme';go();$('corp').focus();return}
+ if(S.id&&recs.some(x=>x.id===S.id))return putRec(S.id);const same=recs.map(evalRec).find(e=>e&&e.s.corp===S.corp&&e.s.fe===S.fe);if(!same)return putRec(rid());
+ say('같은 회사, 같은 사업연도가 이미 있습니다.');for(const [t,f] of[['덮어쓰기',()=>putRec(same.x.id)],['따로 저장',()=>putRec(rid())]]){const b=document.createElement('button');b.textContent=t;b.onclick=f;$('hm').append(b)}};
+$('lt').onclick=async e=>{const d=e.target.dataset,id=d.op||d.nx||d.rm;if(!id)return;const x=evalRec(recs.find(r=>r.id===id));if(!x)return;
+ if(d.rm){if(!d.ok){e.target.dataset.ok=1;e.target.textContent='한 번 더 눌러 삭제';e.target.classList.add('N');return}const keep=recs.find(r=>r.id===id);try{await store.del(id);if(S.id===id)delete S.id;say(`삭제했습니다: ${x.s.corp}`);const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>store.put(keep).then(()=>say('되돌렸습니다.'));$('hm').append(b)}catch{say('삭제하지 못했습니다.')}return}
+ if(d.nx){if(!x.r.fe)return say('사업연도가 없어 넘길 수 없습니다.');S=mig(nextYear(x.s,x.r));fill();say(`${x.s.corp}의 다음 사업연도 양식입니다. 당기 금액을 채운 뒤 목록에 저장하세요.`)}else{S=x.s;S.id=id;fill();say(`열었습니다: ${x.s.corp}`)}location.hash='sme';go();scrollTo(0,0)};
+for(const i of['lq','lv','lo'])$(i).oninput=drawL;
+$('lcsv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},R=rows();save('중소기업판정_회사목록.csv','\ufeff'+[['회사명','사업자등록번호','사업연도 종료일','판정','적용 가능한 제도','선택 조합','당기 감면·공제','법인세','농어촌특별세','이월액'],...R.map(e=>[e.s.corp,e.s.bno,e.s.fe,e.g,e.y.join(' / '),e.t.sel?.nm,e.t.sel?.use,e.t.sel?.tax,e.t.sel?.nt,e.t.sel?.carry])].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')};
+$('lbk').onclick=()=>recs.length?save('중소기업판정_회사목록_백업.json',JSON.stringify({companies:recs.map(r=>({id:r.id,at:r.at,d:r.d}))},null,1),'application/json'):say('저장한 회사가 없습니다.');
+$('lrs').onclick=()=>$('file').click();
 function fill(){document.querySelectorAll('[data-k]').forEach(e=>{const v=S[e.dataset.k];if(e.type==='checkbox')e.checked=!!v;else e.value=v??(e.tagName==='SELECT'?e.options[0].value:'')});lists();draw()}
 function draw(){
  res=judge(S);const r=res;drawC();head();
@@ -670,24 +867,27 @@ function draw(){
  $('fm').tBodies[0].innerHTML=formRows(S,r).map(x=>`<tr>${x.map((c,i)=>`<td data-l="${['칸','항목','기재값'][i]}"${i===0?' class="num"':''}>${E(c)}</td>`).join('')}</tr>`).join('');
  table();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function table(){const q=$('q').value.trim().toLowerCase(),L=['기호','주된 업종','중소기업 종전','중소기업 개정','소기업 종전','소기업 개정'];
- $('tb').tBodies[0].innerHTML=IND.filter(x=>!q||(x.c+x.n).toLowerCase().includes(q)).map(x=>`<tr class="${res.main?.i===x.c?'me':''}">${[x.c,x.n,x.o,x.w,x.so,x.sw].map((v,i)=>`<td data-l="${L[i]}" class="${i!==1?'num':''} ${i===3&&x.w>x.o||i===5&&x.sw>x.so?'up':''}">${v==null?'없음':i>1?v.toLocaleString():v}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="6">찾는 업종이 없습니다.</td></tr>'}
+ $('itb').tBodies[0].innerHTML=IND.filter(x=>!q||(x.c+x.n).toLowerCase().includes(q)).map(x=>`<tr class="${res.main?.i===x.c?'me':''}">${[x.c,x.n,x.o,x.w,x.so,x.sw].map((v,i)=>`<td data-l="${L[i]}" class="${i!==1?'num':''} ${i===3&&x.w>x.o||i===5&&x.sw>x.so?'up':''}">${v==null?'없음':i>1?v.toLocaleString():v}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="6">찾는 업종이 없습니다.</td></tr>'}
 const set=t=>{const d=t.dataset,v=t.type==='checkbox'?t.checked:t.value;if(d.l)S[d.l][d.i][d.f]=v;else if(d.k)S[d.k]=v;else return false;return true};
 const comma=t=>{const v=P(t.value);if(v!=null)t.value=v.toLocaleString('ko-KR',{maximumFractionDigits:8})};
 $('app').addEventListener('input',e=>{if(e.target.id!=='unit'&&set(e.target)){if(e.target.id==='corp')S.ex=0;draw()}});
 $('app').addEventListener('change',e=>{const t=e.target;
  if(t.id==='unit'){const f=(+S.unit||1)/+t.value,c=v=>{const n=P(v);return n==null?v:(Math.round(n*f*1e8)/1e8).toLocaleString('ko-KR',{maximumFractionDigits:8})};
-  document.querySelectorAll('[data-k][data-m]').forEach(x=>S[x.dataset.k]=c(S[x.dataset.k]));S.biz.forEach(b=>b.a=c(b.a));S.rel.forEach(b=>b.s=c(b.s));S.unit=t.value;return fill()}
+  document.querySelectorAll('[data-k][data-m]').forEach(x=>S[x.dataset.k]=c(S[x.dataset.k]));S.biz.forEach(b=>{b.a=c(b.a);b.inc=c(b.inc)});S.as.forEach(b=>{b.a=c(b.a);b.g=c(b.g)});S.rel.forEach(b=>b.s=c(b.s));S.unit=t.value;return fill()}
  if('m' in t.dataset){comma(t);set(t)}
  if(t.dataset.l==='biz'&&t.dataset.f==='i'){S.biz[t.dataset.i].d='';cbiz()}
+ if(t.id==='fs'){more()}
  if(t.dataset.f==='ty'){lists();$(t.id).focus()}draw()});
-$('app').addEventListener('click',e=>{const t=e.target;if(t.dataset.del){S[t.dataset.del].splice(+t.dataset.i,1);lists();draw()}});
+$('app').addEventListener('click',e=>{const t=e.target;if(t.dataset.del){S[t.dataset.del].splice(+t.dataset.i,1);lists();draw()}
+ if(t.dataset.same){const k=t.dataset.same;S.mm[k]=Array(12).fill(S.mm[k][0]);more();draw()}if(t.dataset.ft){ftab=t.dataset.ft;drawF();document.querySelector(`[data-ft="${ftab}"]`).focus()}});
 $('addBiz').onclick=()=>{S.biz.push(B());lists();$('biz'+(S.biz.length-1)+'i').focus()};
+$('addAs').onclick=()=>{S.as.push(AS());more();draw();$('as'+(S.as.length-1)+'n').focus()};
 $('addRel').onclick=()=>{S.rel.push(R());lists();draw();$('rel'+(S.rel.length-1)+'n').focus()};
-$('q').oninput=table;$('preset').onchange=e=>{if(e.target.value!==''){S=structuredClone(EX[e.target.value][1]);fill();e.target.value=''}};
-let undo=null;$('new').onclick=()=>{undo=S;S=base();fill();say('새 양식입니다. ');const b=document.createElement('button');b.textContent='이전 입력 되돌리기';b.onclick=()=>{S=undo;fill();say('되돌렸습니다.')};$('msg').append(b);location.hash='sme';go();$('corp').focus()};
-const say=t=>{$('msg').textContent=t;$('msg2').textContent=t};
+$('q').oninput=table;$('preset').onchange=e=>{if(e.target.value!==''){S=mig(structuredClone(EX[e.target.value][1]));fill();e.target.value=''}};
+let undo=null;$('new').onclick=()=>{undo=S;S=base();fill();say('새 양식입니다. ');const b=document.createElement('button');b.textContent='이전 입력 되돌리기';b.onclick=()=>{S=undo;fill();say('되돌렸습니다.')};$('hm').append(b);location.hash='sme';go();$('corp').focus()};
+const say=t=>{for(const i of['msg','msg2','hm'])$(i).textContent=t};
 $('load').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.biz)||!o.biz.length||!Array.isArray(o.rel))throw 0;S={...base(),...o};fill();say(f.name+'을 불러왔습니다.')}catch{say('이 판단기에서 저장한 입력 파일이 아닙니다.')}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(Array.isArray(o.companies)){await ready;let n=0;for(const r of o.companies)if(r&&typeof r.id==='string'&&/^[\w-]{1,60}$/.test(r.id)&&typeof r.d==='string'&&evalRec(r)){const old=recs.find(x=>x.id===r.id);if(old&&old.at>=r.at)continue;await store.put({id:r.id,at:+r.at||Date.now(),d:r.d});n++}location.hash='list';go();say(`백업에서 ${n}곳을 불러왔습니다. 이미 있는 회사는 더 최근 것을 남겼습니다.`);return}if(!Array.isArray(o.biz)||!o.biz.length||!Array.isArray(o.rel))throw 0;S=mig(o);delete S.id;fill();say(f.name+' 파일을 불러왔습니다.')}catch{say('이 판단기에서 저장한 입력 파일이 아닙니다.')}};
 let dl=null;const local=!self.claude?.use;if(!local)self.claude.use('downloads').then(d=>dl=d).catch(()=>{});
 async function save(name,data,type){name=name.replace(/[^\p{L}\p{N} ._-]/gu,'');try{
  if(local){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
@@ -697,9 +897,12 @@ const nm=()=>`${S.corp||'법인'}_${S.fe||''}`;
 $('sj').onclick=$('sj2').onclick=()=>save(`중소기업판정_입력_${nm()}.json`,JSON.stringify(S,null,1),'application/json');
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(formRows(S,res).map(x=>x.join('\t')).join('\n'));say('서식 값을 복사했습니다. 엑셀에 붙여 넣을 수 있습니다.')}catch{say('복사가 막혀 있습니다. 아래 표를 직접 선택해 복사하세요.')}};
 $('sr').onclick=$('sr2').onclick=()=>{const [a,b]=verdict(res),n=new Date(),tr=x=>`<tr>${x.map(c=>`<td>${E(c)}</td>`).join('')}</tr>`;
- save(`중소기업판정_검토서_${nm()}.html`,`<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>중소기업 판정 검토서</title><style>body{font:11pt/1.6 "Malgun Gothic",sans-serif;max-width:180mm;margin:15mm auto;color:#000;background:#fff;word-break:keep-all}h1{font-size:18pt}h2{font-size:13pt;margin-top:8mm}table{border-collapse:collapse;width:100%}td{border:1px solid #888;padding:5px 8px;vertical-align:top}</style><h1>중소기업 판정 검토서</h1><table>${[['법인명',S.corp||'미입력'],['사업자등록번호',S.bno||'미입력'],['사업연도',`${ds(res.fs)} ~ ${ds(res.fe)}`],['작성일',ds(n)],['판정',a]].map(tr).join('')}</table><p>${E(b)}</p><h2>요건별 근거</h2><table>${res.why.map(([c,t])=>tr([c==='Y'?'적합':'부적합',t])).join('')}${res.warn.map(t=>tr(['확인',t])).join('')}</table>${res.rels.length?`<h2>관계기업 매출액 합산</h2><table>${tr(['당사','',eok(res.sales)])}${res.rels.map(x=>tr([x.nm,'합산 비율 '+pct(x.ra*100),eok(x.add)])).join('')}${tr(['합계','',eok(res.tot)])}</table>`:''}<h2>별지 제51호서식 기재값</h2><table>${formRows(S,res).map(tr).join('')}</table>${cr.need?'':`<h2>세액감면·세액공제 검토</h2><table>${tr(['제도','업종','판정','계산'])}${cr.out.map(x=>tr([x.nm+' ('+x.law+')',IT[x.ind][1],ST[x.st][1],x.calc+(x.amt!=null&&x.st!=='N'?' / '+amt(x):'')])).join('')}</table>${cr.dup.map(x=>`<p>${E(x)}</p>`).join('')}`}<p>근거: 조세특례제한법 제6조, 제7조, 제10조, 제24조, 제29조의8, 제126조의6, 제127조, 제130조, 같은 법 시행령 제2조, 같은 법 시행규칙 제2조, 중소기업기본법 시행령 제3조 및 별표 1부터 3까지. 신고 전 검토용 자료입니다.</p></html>`,'text/html')};
-if(local){$('pr').hidden=false;$('pr').onclick=()=>print()}
-const start=d=>{let v=d?.S;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch{}S=v?.biz?v:structuredClone(EX[0][1]);go();fill()};
+ save(`중소기업판정_검토서_${nm()}.html`,`<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>중소기업 판정 검토서</title><style>body{font:11pt/1.6 "Malgun Gothic",sans-serif;max-width:180mm;margin:15mm auto;color:#000;background:#fff;word-break:keep-all}h1{font-size:18pt}h2{font-size:13pt;margin-top:8mm}table{border-collapse:collapse;width:100%}td{border:1px solid #888;padding:5px 8px;vertical-align:top}</style><h1>중소기업 판정 검토서</h1><table>${[['법인명',S.corp||'미입력'],['사업자등록번호',S.bno||'미입력'],['사업연도',`${ds(res.fs)} ~ ${ds(res.fe)}`],['작성일',ds(n)],['판정',a]].map(tr).join('')}</table><p>${E(b)}</p><h2>요건별 근거</h2><table>${res.why.map(([c,t])=>tr([c==='Y'?'적합':'부적합',t])).join('')}${res.warn.map(t=>tr(['확인',t])).join('')}</table>${res.rels.length?`<h2>관계기업 매출액 합산</h2><table>${tr(['당사','',eok(res.sales)])}${res.rels.map(x=>tr([x.nm,'합산 비율 '+pct(x.ra*100),eok(x.add)])).join('')}${tr(['합계','',eok(res.tot)])}</table>`:''}<h2>별지 제51호서식 기재값</h2><table>${formRows(S,res).map(tr).join('')}</table>${cr.need?'':`<h2>세액감면·세액공제 검토</h2><table>${tr(['제도','업종','판정','계산'])}${cr.out.map(x=>tr([x.nm+' ('+x.law+')',IT[x.ind][1],ST[x.st][1],x.calc+(x.amt!=null&&x.st!=='N'?' / '+amt(x):'')])).join('')}</table>${cr.dup.map(x=>`<p>${E(x)}</p>`).join('')}`}${tx.T!=null?`<h2>조합별 세액 비교</h2><table>${tr(['조합','감면·공제','법인세','농어촌특별세','합계 부담','이월액'])}${tx.S.map(o=>tr([o.nm+(o===tx.sel?' (선택)':''),w0(o.use),w0(o.tax),w0(o.nt),w0(o.sum),w0(o.carry)])).join('')}</table><p>산출세액 ${won(tx.T)}, 최저한세 ${won(tx.min)}. 추정치입니다.</p>`:''}<p>근거: 조세특례제한법 제6조, 제7조, 제10조, 제24조, 제29조의8, 제126조의6, 제127조, 제130조, 같은 법 시행령 제2조, 같은 법 시행규칙 제2조, 중소기업기본법 시행령 제3조 및 별표 1부터 3까지. 신고 전 검토용 자료입니다.</p></html>`,'text/html')};
+if(local)for(const i of['pr','fpr']){$(i).hidden=false;$(i).onclick=()=>print()}
+const doc=k=>`<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>신고서식 작성본</title><style>body{font:10.5pt/1.5 "Malgun Gothic",sans-serif;max-width:190mm;margin:10mm auto;color:#000;background:#fff;word-break:keep-all}h3{text-align:center;font-size:17pt;margin:4mm 0}h4{margin:4mm 0 1.5mm}p{margin:1.5mm 0}table{border-collapse:collapse;width:100%;margin-bottom:2mm}td,th{border:1px solid #555;padding:4px 6px;vertical-align:top;text-align:left;font-size:9.5pt}th{background:#f1f3f7}td table{margin:0}.nw{white-space:nowrap}.who{table-layout:fixed}.n{text-align:right;white-space:nowrap}.r{text-align:right}.no{font-size:9pt}.mm td,.mm th{padding:3px;text-align:center;font-size:8.5pt}.pb,.pg{break-before:page}@page{size:A4;margin:12mm}</style>${k.map((x,i)=>`<section${i?' class="pg"':''}>${FM[x][2]()}</section>`).join('')}</html>`;
+$('fs1').onclick=()=>save(`신고서식_${ftab==='51'?'':'조특_'}별지${ftab==='22'?'2의2':ftab}호_${nm()}.html`,doc([ftab]),'text/html');
+$('fsa').onclick=()=>save(`신고서식_전체_${nm()}.html`,doc(FO),'text/html');
+const start=d=>{let v=d?.S;if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch{}S=mig(v?.biz?v:structuredClone(EX[0][1]));go();fill()};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({S}));if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script></body></html>
