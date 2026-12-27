@@ -1,6 +1,6 @@
 // 최저한세, 감면한도, 조합 비교, 서식, 다음 연도 이월 시험
 const h=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {judge,credits,taxCalc,corpTax,minTax,hc,nextYear,form51,form1,form2,form22,D}=new Function(c+';return{judge,credits,taxCalc,corpTax,minTax,hc,nextYear,form51,form1,form2,form22,D}')();
+const {judge,credits,schemes,taxCalc,corpTax,minTax,hc,nextYear,form51,form1,form2,form22,D}=new Function(c+';return{judge,credits,schemes,taxCalc,corpTax,minTax,hc,nextYear,form51,form1,form2,form22,D}')();
 let N=0,F=0;const eq=(n,a,b)=>{N++;if(JSON.stringify(a)!==JSON.stringify(b)){F++;console.log('FAIL',n,JSON.stringify(a),'기대',JSON.stringify(b))}};
 const d=D('2026-01-01'),d5=D('2025-01-01');
 eq('세율 2026',corpTax(621600000,d,false,12),104320000);eq('세율 2025',corpTax(621600000,d5,false,12),98104000);eq('200억 초과',corpTax(3e10,d,false,12),6180000000);eq('3천억 초과',corpTax(4e11,d,false,12),90580000000);
@@ -45,4 +45,13 @@ for(const s of[{unit:'1',biz:[{}],rel:[]},b({tb:''})]){q=run(s);[form51(s,q.r),f
 // 다음 연도
 let n=nextYear(s0,judge(s0));eq('다음 연도',[n.fs,n.fe,n.prev,n.y1,n.mm.pt[0],n.mm.ct[0],n.as.length],['2027-01-01','2027-12-31','sme','7,000,000,000','30','',0]);
 const s3=b({biz:[{i:'C26',d:C,a:'110,000,000,000'}]});n=nextYear(s3,judge(s3));eq('유예 넘기기',[n.prev,n.on,n.wy],['grace','2026-12-31','sales']);
+// 제도별 메뉴 표시
+const menu=s=>{const q=run(s);return Object.fromEntries(schemes(s,q.r,q.k,q.t).map(z=>[z.id,z]))};
+const e0={fs:'2026-01-01',fe:'2026-12-31',unit:'1',found:'2015-04-01',biz:[{i:'C25',d:C,a:'3,000,000,000'}],rel:[],sales:'3,000,000,000',asset:'2,500,000,000',prev:'sme',hq:'n',site:'n',wy:'sales',tb:'350,000,000',as:[{t:'0',a:'200,000,000'}],mm:{ct:m(15),pt:m(14)}};
+let z=menu(e0);eq('메뉴 감면',[z.r.a,z.r.b,z.r.by],['적용 가능','15,000,000원',null]);eq('메뉴 투자',[z.i.a,z.i.b,z.i.by],['적용 가능','20,000,000원','특별세액감면']);eq('메뉴 고용',[z.e.a,z.e.b],['적용 가능','7,000,000원']);eq('메뉴 창업',[z.c.a,z.c.b],['적용 안 됨','']);eq('메뉴 연구',[z.l.a,z.l.b],['자료 입력 전','']);eq('메뉴 성실',z.s.a,'적용 안 됨');
+z=menu({...e0,pick:'i'});eq('투자 선택',[z.i.by,z.r.by,z.e.b],[null,'통합투자','5,500,000원, 이월 1,500,000원']);
+z=menu({...e0,tb:''});eq('과세표준 전',[z.r.b,z.i.b],['과세표준 입력 전','20,000,000원']);
+z=menu({unit:'1',biz:[{}],rel:[]});eq('빈 입력',Object.values(z).filter(x=>x.a==='적용 가능').length,0);
+z=menu({...e0,found:'2025-03-01',cs:'n',cinc:'2025-12-31',as:[]});eq('창업 선택 때 고용 배제',[z.c.by||z.e.by,z.c.b],[z.c.by?'특별세액감면':'창업감면','28,500,000원']);z=menu({...e0,found:'2025-03-01',cs:'n',cinc:'2025-12-31',as:[],pick:'c'});eq('고용 택일',[z.e.by,z.e.a],['창업감면','적용 가능']);
+z=menu({...e0,found:'2025-03-01',cs:'n'});eq('소득연도 전',[z.c.a,z.c.b],['확인 필요','최초 소득연도 입력 전']);
 console.log('세액·서식',N-F+'/'+N);if(F)process.exitCode=1;
