@@ -1,6 +1,6 @@
 // 화면의 서식(HTML)을 글자가 살아 있는 A4 PDF로 만든다. 외부 라이브러리 없음. 글꼴은 font.js에서 읽는다.
 window.sheetPDF=(()=>{
-const A4=[595.28,841.89],MG=34,W=703,SC=(A4[0]-MG*2)/W,PH=(A4[1]-MG*2)/SC;
+const geo=(w,h,m,W)=>({w,h,m,W,k:(w-m*2)/W,ph:(h-m*2)/((w-m*2)/W)}),TALL=geo(595.28,841.89,34,703),WIDE=geo(841.89,595.28,26,1160);
 let font;
 const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('font'));document.head.append(s)});
 const pipe=async(b,t)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(t)).arrayBuffer());
@@ -28,10 +28,10 @@ function measure(el,f){const o=el.getBoundingClientRect(),cells=[],runs=[],rows=
  for(let n;n=w.nextNode();){const st=getComputedStyle(n.parentElement),size=parseFloat(st.fontSize),bold=+st.fontWeight>=600;let cur=null,i=0;
   for(const ch of n.data){rg.setStart(n,i);rg.setEnd(n,i+=ch.length);const r=rg.getClientRects()[0];if(!r||!r.width)continue;const x=r.left-o.left,y=r.top-o.top,box=ch==='☑'||ch==='☐',g=box?0:f.gid(ch.codePointAt(0))||(/\s/.test(ch)?f.gid(32):f.gid(0x25a1));
    if(box){runs.push({box:ch,x,y,w:r.width,h:r.height,size});cur=null;continue}
-   const bd=bold&&!/[❶-❿]/.test(ch);if(!cur||Math.abs(cur.y-y)>2||cur.bold!==bd){const mid=r.top+r.height/2-o.top;cur={x,y,base:mid+(f.asc-f.desc)/2*size,size,bold:bd,g:[],t:[]};runs.push(cur)}cur.g.push(g);cur.t.push(ch)}}
+   const bd=bold&&!/[\u2776-\u2793]/.test(ch);if(!cur||Math.abs(cur.y-y)>2||cur.bold!==bd){const mid=r.top+r.height/2-o.top;cur={x,y,base:mid+(f.asc-f.desc)/2*size,size,bold:bd,g:[],t:[]};runs.push(cur)}cur.g.push(g);cur.t.push(ch)}}
  return{h:o.height,cells,runs,rows}}
-function pages(m){if(m.h<=PH)return[[0,m.h,1]];if(m.h<=PH/.86)return[[0,m.h,PH/m.h]];const out=[];let a=0;while(m.h-a>PH){const b=Math.max(...m.rows.filter(y=>y>a+40&&y<=a+PH),-1),e=b>0?b:a+PH;out.push([a,e,1]);a=e}out.push([a,m.h,1]);return out}
-function draw(m,[a,b,z],used){const k=SC*z,ox=MG+(A4[0]-MG*2-W*k)/2,X=x=>F(ox+x*k),Y=y=>F(A4[1]-MG-(y-a)*k);let s='';
+function pages(m,PH){if(m.h<=PH)return[[0,m.h,1]];if(m.h<=PH/.86)return[[0,m.h,PH/m.h]];const out=[];let a=0;while(m.h-a>PH){const b=Math.max(...m.rows.filter(y=>y>a+40&&y<=a+PH),-1),e=b>0?b:a+PH;out.push([a,e,1]);a=e}out.push([a,m.h,1]);return out}
+function draw(m,[a,b,z],used,o){const k=o.k*z,ox=o.m+(o.w-o.m*2-o.W*k)/2,X=x=>F(ox+x*k),Y=y=>F(o.h-o.m-(y-a)*k);let s='';
  const vis=c=>{const t=Math.max(c.y,a),e=Math.min(c.y+c.h,b);return e-t>.5?[t,e]:null},rc=(c,v)=>`${X(c.x)} ${Y(v[1])} ${F(c.w*k)} ${F((v[1]-v[0])*k)} re `;
  s+='0.945 0.953 0.969 rg\n';for(const c of m.cells)if(c.th){const v=vis(c);if(v)s+=rc(c,v)+'f\n'}
  s+='0.35 G 0.5 w\n';for(const c of m.cells){const v=vis(c);if(v)s+=rc(c,v)+'S\n'}
@@ -39,8 +39,8 @@ function draw(m,[a,b,z],used){const k=SC*z,ox=MG+(A4[0]-MG*2-W*k)/2,X=x=>F(ox+x*
   if(r.box){const q=r.size*.72,x=r.x+(r.w-q)/2,y=r.y+(r.h-q)/2;s+=`${F(.8*z)} w ${X(x)} ${Y(y+q)} ${F(q*k)} ${F(q*k)} re S\n`;if(r.box==='☑')s+=`${F(1.3*z)} w ${X(x+q*.2)} ${Y(y+q*.5)} m ${X(x+q*.43)} ${Y(y+q*.75)} l ${X(x+q*.82)} ${Y(y+q*.25)} l S\n`;continue}
   r.g.forEach((g,i)=>used.set(g,r.t[i]));const fs=F(r.size*k);s+=`BT /F1 ${fs} Tf ${r.bold?`2 Tr ${F(fs*.032)} w`:'0 Tr'} ${X(r.x)} ${Y(r.base)} Td <${r.g.map(hex).join('')}> Tj ET\n`}
  return s}
-return async(htmls,title)=>{const f=await load(),host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;width:'+W+'px;background:#fff';document.body.append(host);const used=new Map(),ps=[];
- try{for(const h of htmls.flatMap(h=>h.split('<div class="pb"></div>'))){const d=document.createElement('div');d.className='pf pdfm';d.innerHTML=h;host.replaceChildren(d);const m=measure(d,f);for(const p of pages(m))ps.push(draw(m,p,used))}}finally{host.remove()}
+return async(htmls,title)=>{const f=await load(),host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;width:1200px;background:#fff';document.body.append(host);const used=new Map(),ps=[];
+ try{for(const h of htmls.flatMap(h=>h.split('<div class="pb"></div>'))){const d=document.createElement('div');const o=h.includes('data-land')?WIDE:TALL;d.className='pf pdfm'+(o===WIDE?' land':'');d.innerHTML=h;host.replaceChildren(d);const m=measure(d,f);for(const p of pages(m,o.ph))ps.push([draw(m,p,used,o),o])}}finally{host.remove()}
  const enc=new TextEncoder,out=[],off=[];let len=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;out.push(b);len+=b.length},obj=(n,d,st)=>{off[n]=len;put(`${n} 0 obj\n`);if(st){put(`<<${d}/Length ${st.length}>>\nstream\n`);put(st);put('\nendstream')}else put(d);put('\nendobj\n')},z=b=>pipe(b,new CompressionStream('deflate'));
  const u16=t=>'<FEFF'+[...Array(t.length).keys()].map(i=>hex(t.charCodeAt(i))).join('')+'>',gs=[...used.keys()].sort((a,b)=>a-b),N=ps.length,first=8;
  put('%PDF-1.7\n');put(new Uint8Array([37,226,227,207,211,10]));
@@ -51,6 +51,6 @@ return async(htmls,title)=>{const f=await load(),host=document.createElement('di
  const ft=cut(f,new Set([0,...gs]));obj(6,`/Filter/FlateDecode/Length1 ${ft.length}`,await z(ft));
  let cm='/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /U def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange\n';for(let i=0;i<gs.length;i+=100){const q=gs.slice(i,i+100);cm+=`${q.length} beginbfchar\n${q.map(g=>`<${hex(g)}> <${u16(used.get(g)).slice(5)}`).join('\n')}\nendbfchar\n`}
  obj(7,'/Filter/FlateDecode',await z(enc.encode(cm+'endcmap CMapName currentdict /CMap defineresource pop end end')));
- for(let i=0;i<N;i++){const n=first+i*2;obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${A4.join(' ')}]/Resources<</Font<</F1 3 0 R>>>>/Contents ${n+1} 0 R>>`);obj(n+1,'/Filter/FlateDecode',await z(enc.encode(ps[i])))}
+ for(let i=0;i<N;i++){const n=first+i*2;obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${ps[i][1].w} ${ps[i][1].h}]/Resources<</Font<</F1 3 0 R>>>>/Contents ${n+1} 0 R>>`);obj(n+1,'/Filter/FlateDecode',await z(enc.encode(ps[i][0])))}
  const nf=first+N*2;obj(nf,`<</Title${u16(title)}>>`);const x=len;put(`xref\n0 ${nf+1}\n0000000000 65535 f \n${off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${nf+1}/Root 1 0 R/Info ${nf} 0 R>>\nstartxref\n${x}\n%%EOF\n`);
  return new Blob(out,{type:'application/pdf'})}})();
